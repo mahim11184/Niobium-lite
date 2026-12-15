@@ -19,6 +19,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import org.json.JSONArray;
@@ -41,7 +42,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         CookieManager.getInstance().setAcceptCookie(true);
-        defaultUserAgent = WebView.getDefaultUserAgent(this);
+        defaultUserAgent = WebSettings.getDefaultUserAgent(this);
         buildBrowser();
     }
 
