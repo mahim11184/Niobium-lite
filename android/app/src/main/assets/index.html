@@ -388,7 +388,7 @@
         function addCustomSearchEngine() {
             const name = document.getElementById('custom-engine-name').value.trim();
             const url = document.getElementById('custom-engine-url').value.trim();
-            if (!name || !/^https?:\\/\\//i.test(url) || !url.includes('{searchTerms}')) {
+            if (!name || !/^https?:\/\//i.test(url) || !url.includes('{searchTerms}')) {
                 showToast('Enter a name and a valid URL with {searchTerms}');
                 return;
             }
