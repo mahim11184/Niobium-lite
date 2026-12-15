@@ -51,6 +51,95 @@
       background: rgba(148, 163, 184, 0.4);
       border-radius: 9999px;
     }
+
+    /* Chrome-inspired motion language — visual polish only; native browser features stay native. */
+    :root {
+      --nb-ease: cubic-bezier(.22,1,.36,1);
+      --nb-ease-soft: cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes nb-page-enter {
+      from { opacity: 0; transform: translateY(16px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes nb-card-enter {
+      from { opacity: 0; transform: translateY(13px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes nb-glow-drift {
+      0%,100% { transform: translate3d(0,0,0) scale(1); opacity:.45; }
+      50% { transform: translate3d(0,-9px,0) scale(1.06); opacity:.7; }
+    }
+    body { isolation:isolate; }
+    body::before {
+      content:""; position:fixed; z-index:-1; pointer-events:none;
+      width:min(78vw,620px); height:min(78vw,620px); border-radius:50%;
+      top:8%; left:50%; transform:translateX(-50%);
+      background:radial-gradient(circle,rgba(59,130,246,.10),rgba(45,212,191,.055) 42%,transparent 72%);
+      filter:blur(12px); animation:nb-glow-drift 10s ease-in-out infinite;
+    }
+    header { animation:nb-page-enter .55s var(--nb-ease-soft) both; }
+    #brandSection { animation:nb-page-enter .62s var(--nb-ease-soft) .04s both; }
+    #brandSection > div:first-child > div:first-child {
+      position:relative; overflow:hidden;
+      box-shadow:0 12px 34px rgba(37,99,235,.22), inset 0 1px 0 rgba(255,255,255,.25);
+      transition:transform .35s var(--nb-ease), box-shadow .35s var(--nb-ease);
+    }
+    #brandSection > div:first-child > div:first-child::after {
+      content:""; position:absolute; inset:-70%;
+      background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.30) 50%,transparent 58%);
+      transform:translateX(-70%) rotate(15deg); transition:transform .7s var(--nb-ease);
+    }
+    #brandSection > div:first-child > div:first-child:active { transform:scale(.94) rotate(-2deg); }
+    #brandSection > div:first-child > div:first-child:active::after { transform:translateX(70%) rotate(15deg); }
+    #searchSection { animation:nb-page-enter .65s var(--nb-ease-soft) .11s both; }
+    #searchForm > div {
+      border-radius:24px !important; min-height:64px;
+      box-shadow:0 12px 35px rgba(15,23,42,.075),0 2px 7px rgba(15,23,42,.035);
+      transition:transform .32s var(--nb-ease),box-shadow .32s var(--nb-ease),border-color .25s ease;
+    }
+    #searchForm:focus-within > div {
+      transform:translateY(-2px);
+      box-shadow:0 18px 42px rgba(37,99,235,.13),0 3px 10px rgba(15,23,42,.05);
+    }
+    #searchInput { font-size:15px; }
+    #shortcutsSection { animation:nb-page-enter .7s var(--nb-ease-soft) .18s both; }
+    #shortcutsGrid > * {
+      animation:nb-card-enter .48s var(--nb-ease-soft) both;
+      transition:transform .28s var(--nb-ease),box-shadow .28s ease,border-color .28s ease;
+      will-change:transform;
+    }
+    #shortcutsGrid > *:nth-child(2) { animation-delay:.035s; }
+    #shortcutsGrid > *:nth-child(3) { animation-delay:.07s; }
+    #shortcutsGrid > *:nth-child(4) { animation-delay:.105s; }
+    #shortcutsGrid > *:nth-child(5) { animation-delay:.14s; }
+    #shortcutsGrid > *:nth-child(6) { animation-delay:.175s; }
+    #shortcutsGrid > *:nth-child(7) { animation-delay:.21s; }
+    #shortcutsGrid > *:nth-child(8) { animation-delay:.245s; }
+    #shortcutsGrid > *:nth-child(9) { animation-delay:.28s; }
+    #shortcutsGrid > *:active { transform:scale(.95); }
+    #shortcutsGrid > a:hover,#shortcutsGrid > button:hover {
+      transform:translateY(-4px);
+      box-shadow:0 12px 26px rgba(15,23,42,.09);
+      border-color:rgba(59,130,246,.42);
+    }
+    button,select { -webkit-tap-highlight-color:transparent; }
+    button:active { transition-duration:.12s !important; }
+    #addModal { backdrop-filter:blur(9px); }
+    #addModal > div {
+      animation:nb-card-enter .32s var(--nb-ease-soft) both;
+      border-radius:26px;
+    }
+    #notesDrawer,#customizePanel {
+      animation:nb-page-enter .28s var(--nb-ease-soft) both;
+    }
+    #toastBanner { transition:opacity .28s var(--nb-ease),transform .28s var(--nb-ease); }
+    footer { animation:nb-page-enter .7s var(--nb-ease-soft) .25s both; }
+    .dark body::before {
+      background:radial-gradient(circle,rgba(59,130,246,.16),rgba(45,212,191,.07) 42%,transparent 72%);
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+    }
   </style>
 </head>
 <body class="bg-grid-light text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 selection:bg-blue-500/20 selection:text-blue-700">
