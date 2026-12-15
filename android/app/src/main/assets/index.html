@@ -270,11 +270,27 @@
 
     <script>
         // --- Persistent browser data ---
+        // Persistent storage: Android SharedPreferences is the durable source of truth.
+        function getPersistentValue(key) {
+            try {
+                if (window.Niobium && typeof Niobium.getPreference === 'function') {
+                    const nativeValue = Niobium.getPreference(String(key));
+                    if (nativeValue !== null && nativeValue !== undefined) return nativeValue;
+                }
+            } catch (_) {}
+            try { return window.localStorage.getItem(key); } catch (_) { return null; }
+        }
+        function setPersistentValue(key, value) {
+            const stringValue = String(value);
+            try { if (window.Niobium && typeof Niobium.setPreference === 'function') Niobium.setPreference(String(key), stringValue); } catch (_) {}
+            try { window.localStorage.setItem(key, stringValue); } catch (_) {}
+        }
+
         function loadStoredList(key, fallback) {
-            try { const value = JSON.parse(localStorage.getItem(key)); return Array.isArray(value) ? value : fallback; }
+            try { const value = JSON.parse(getPersistentValue(key)); return Array.isArray(value) ? value : fallback; }
             catch (_) { return fallback; }
         }
-        function saveStoredList(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+        function saveStoredList(key, value) { try { setPersistentValue(key, JSON.stringify(value)); } catch (_) {} }
 
         // --- Mobile Browser State ---
         const state = {
@@ -294,7 +310,7 @@
             discoverFeed: [],
             history: loadStoredList('niobium_history', []),
             downloads: [],
-            isDarkMode: localStorage.getItem('niobium_dark_mode') === '1',
+            isDarkMode: getPersistentValue('niobium_dark_mode') === '1',
             isIncognito: false,
             isDesktopSite: false
         };
@@ -315,7 +331,7 @@
         // Cache website favicons in WebView localStorage (Android app data).
         const faviconCacheKey = 'niobium_favicon_cache_v1';
         let faviconCache = {};
-        try { faviconCache = JSON.parse(localStorage.getItem(faviconCacheKey) || '{}') || {}; } catch (_) {}
+        try { faviconCache = JSON.parse(getPersistentValue(faviconCacheKey) || '{}') || {}; } catch (_) {}
         function cacheShortcutFavicons() {
             document.querySelectorAll('.shortcut-icon[data-shortcut-url]').forEach(el => {
                 const pageUrl = el.getAttribute('data-shortcut-url');
@@ -335,7 +351,7 @@
                         ctx.drawImage(img, 0, 0, 64, 64);
                         const dataUrl = canvas.toDataURL('image/png');
                         faviconCache[host] = dataUrl;
-                        try { localStorage.setItem(faviconCacheKey, JSON.stringify(faviconCache)); } catch (_) {}
+                        try { setPersistentValue(faviconCacheKey, JSON.stringify(faviconCache)); } catch (_) {}
                         el.innerHTML = '<img alt="" src="' + dataUrl + '">';
                     } catch (_) {
                         el.innerHTML = '<img alt="" src="' + iconUrl + '">';
@@ -744,7 +760,7 @@
 
             // Niobium appearance customization
             if (url === 'chrome://customize') {
-                const chosen = localStorage.getItem('niobium_theme') || 'ocean';
+                const chosen = getPersistentValue('niobium_theme') || 'ocean';
                 viewport.innerHTML = `
                     <div class="max-w-lg mx-auto p-4 space-y-4">
                         <div><p class="text-xs uppercase tracking-widest opacity-55 mb-1">Appearance</p><h1 class="text-2xl font-semibold">Customize Niobium</h1><p class="text-sm opacity-65 mt-1">Make your browser feel like yours.</p></div>
@@ -810,14 +826,14 @@
             if (!allowed.includes(theme)) theme = 'ocean';
             document.body.classList.remove('theme-ocean','theme-sky','theme-indigo');
             document.body.classList.add('theme-' + theme);
-            try { localStorage.setItem('niobium_theme', theme); } catch (_) {}
+            try { setPersistentValue('niobium_theme', theme); } catch (_) {}
             if (getActiveTab()?.url === 'chrome://customize') renderPageContent('chrome://customize');
             showToast('Niobium theme updated');
         }
 
         function toggleDarkMode() {
             state.isDarkMode = !state.isDarkMode;
-            try { localStorage.setItem('niobium_dark_mode', state.isDarkMode ? '1' : '0'); } catch (_) {}
+            try { setPersistentValue('niobium_dark_mode', state.isDarkMode ? '1' : '0'); } catch (_) {}
             document.body.classList.toggle('dark-theme', state.isDarkMode);
             document.getElementById('dark-theme-checkbox').checked = state.isDarkMode;
         }
@@ -934,7 +950,7 @@
         // Restore the user's selected Niobium appearance.
         (function restoreNiobiumTheme() {
             let theme = 'ocean';
-            try { theme = localStorage.getItem('niobium_theme') || 'ocean'; } catch (_) {}
+            try { theme = getPersistentValue('niobium_theme') || 'ocean'; } catch (_) {}
             document.body.classList.add(['ocean','sky','indigo'].includes(theme) ? 'theme-' + theme : 'theme-ocean');
         })();
 
