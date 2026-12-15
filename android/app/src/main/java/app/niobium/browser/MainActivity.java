@@ -259,6 +259,7 @@ public class MainActivity extends Activity {
         addMenuTile(grid,"⇩","Downloads",()->closeMenuSheet(()->showDownloads()));
         addMenuTile(grid,"⚙","Settings",()->closeMenuSheet(()->showSettings()));
         addMenuTile(grid,"ⓘ","About",()->closeMenuSheet(()->showInfo()));
+        addMenuTile(grid,"🎨","Theme",()->closeMenuSheet(()->showThemes()));
         sheet.addView(grid);
         TextView footer=panelText("Niobium Lite",12,0xff9aa3aa);footer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(18);sheet.addView(footer,fp);
