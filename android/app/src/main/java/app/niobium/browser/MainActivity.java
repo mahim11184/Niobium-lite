@@ -6,6 +6,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.animation.ObjectAnimator;
+import android.animation.AnimatorSet;
+import android.view.Gravity;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.ProgressBar;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -106,6 +114,117 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         browserUi.loadUrl("file:///android_asset/index.html");
+        showStudioSplash();
+    }
+
+
+    private void showStudioSplash() {
+        FrameLayout splash = new FrameLayout(this);
+        GradientDrawable background = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[] { Color.rgb(5, 32, 67), Color.rgb(10, 91, 157), Color.rgb(4, 43, 91) }
+        );
+        splash.setBackground(background);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(-1, -1);
+        contentParams.leftMargin = dp(28);
+        contentParams.rightMargin = dp(28);
+        splash.addView(content, contentParams);
+
+        TextView brand = new TextView(this);
+        brand.setText("MAHIM STUDIOS");
+        brand.setTextColor(Color.rgb(155, 218, 255));
+        brand.setTextSize(13);
+        brand.setLetterSpacing(0.28f);
+        brand.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams brandParams = new LinearLayout.LayoutParams(-1, -2);
+        brandParams.bottomMargin = dp(18);
+        content.addView(brand, brandParams);
+
+        TextView logo = new TextView(this);
+        logo.setText("N");
+        logo.setTextColor(Color.WHITE);
+        logo.setTextSize(54);
+        logo.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        logo.setGravity(Gravity.CENTER);
+        GradientDrawable logoBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[] { Color.rgb(28, 181, 238), Color.rgb(27, 105, 220) });
+        logoBg.setShape(GradientDrawable.OVAL);
+        logo.setBackground(logoBg);
+        logo.setElevation(dp(12));
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(104), dp(104));
+        logoParams.gravity = Gravity.CENTER_HORIZONTAL;
+        logoParams.bottomMargin = dp(20);
+        content.addView(logo, logoParams);
+
+        TextView appName = new TextView(this);
+        appName.setText("Niobium Lite");
+        appName.setTextColor(Color.WHITE);
+        appName.setTextSize(27);
+        appName.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        appName.setGravity(Gravity.CENTER);
+        content.addView(appName, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView loading = new TextView(this);
+        loading.setText("Preparing your browser");
+        loading.setTextColor(Color.rgb(190, 220, 245));
+        loading.setTextSize(13);
+        loading.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams loadingParams = new LinearLayout.LayoutParams(-1, -2);
+        loadingParams.topMargin = dp(9);
+        loadingParams.bottomMargin = dp(25);
+        content.addView(loading, loadingParams);
+
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(1000);
+        progress.setProgress(0);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(103, 211, 255)));
+        progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x557db6df));
+        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(dp(176), dp(4));
+        progressParams.gravity = Gravity.CENTER_HORIZONTAL;
+        content.addView(progress, progressParams);
+
+        root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        splash.setAlpha(1f);
+        logo.setScaleX(0.82f);
+        logo.setScaleY(0.82f);
+        logo.setAlpha(0f);
+        brand.setAlpha(0f);
+        appName.setAlpha(0f);
+        loading.setAlpha(0f);
+
+        AnimatorSet entrance = new AnimatorSet();
+        entrance.playTogether(
+            ObjectAnimator.ofFloat(logo, View.ALPHA, 0f, 1f),
+            ObjectAnimator.ofFloat(logo, View.SCALE_X, 0.82f, 1f),
+            ObjectAnimator.ofFloat(logo, View.SCALE_Y, 0.82f, 1f),
+            ObjectAnimator.ofFloat(brand, View.ALPHA, 0f, 1f),
+            ObjectAnimator.ofFloat(appName, View.ALPHA, 0f, 1f),
+            ObjectAnimator.ofFloat(loading, View.ALPHA, 0f, 1f)
+        );
+        entrance.setDuration(650);
+        entrance.setInterpolator(new DecelerateInterpolator());
+        entrance.start();
+
+        ObjectAnimator bar = ObjectAnimator.ofInt(progress, "progress", 0, 1000);
+        bar.setDuration(2700);
+        bar.setInterpolator(new DecelerateInterpolator(1.25f));
+        bar.start();
+
+        new android.os.Handler(getMainLooper()).postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            ObjectAnimator fade = ObjectAnimator.ofFloat(splash, View.ALPHA, 1f, 0f);
+            fade.setDuration(260);
+            fade.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator animation) {
+                    root.removeView(splash);
+                }
+            });
+            fade.start();
+        }, 3000);
     }
 
     private void configureWebView(WebView webView) {
