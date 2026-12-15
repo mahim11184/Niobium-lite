@@ -362,6 +362,58 @@
             });
         }
 
+        // Search engines are stored in Android SharedPreferences through the native bridge.
+        const defaultSearchEngines = [
+            {id:'google',name:'Google',url:'https://www.google.com/search?q={searchTerms}',builtin:true},
+            {id:'duckduckgo',name:'DuckDuckGo',url:'https://duckduckgo.com/?q={searchTerms}',builtin:true},
+            {id:'bing',name:'Bing',url:'https://www.bing.com/search?q={searchTerms}',builtin:true},
+            {id:'brave',name:'Brave Search',url:'https://search.brave.com/search?q={searchTerms}',builtin:true},
+            {id:'ecosia',name:'Ecosia',url:'https://www.ecosia.org/search?q={searchTerms}',builtin:true}
+        ];
+        function getSearchEngines() {
+            const saved = loadStoredList('niobium_search_engines', defaultSearchEngines);
+            return saved.length ? saved : defaultSearchEngines;
+        }
+        function setSearchEngine(id) {
+            if (!getSearchEngines().some(e => e.id === id)) return;
+            setPersistentValue('niobium_search_engine', id);
+            showToast('Search engine saved');
+        }
+        function buildSearchUrl(query) {
+            const engines = getSearchEngines();
+            const selectedId = getPersistentValue('niobium_search_engine') || 'google';
+            const engine = engines.find(e => e.id === selectedId) || engines[0] || defaultSearchEngines[0];
+            return engine.url.replace('{searchTerms}', encodeURIComponent(query));
+        }
+        function addCustomSearchEngine() {
+            const name = document.getElementById('custom-engine-name').value.trim();
+            const url = document.getElementById('custom-engine-url').value.trim();
+            if (!name || !/^https?:\\/\\//i.test(url) || !url.includes('{searchTerms}')) {
+                showToast('Enter a name and a valid URL with {searchTerms}');
+                return;
+            }
+            const engines = getSearchEngines();
+            const id = 'custom-' + Date.now();
+            engines.push({id,name,url,builtin:false});
+            saveStoredList('niobium_search_engines', engines);
+            setPersistentValue('niobium_search_engine', id);
+            renderPageContent('chrome://settings');
+            showToast('Custom search engine added');
+        }
+        function removeCustomSearchEngine(id) {
+            const engines = getSearchEngines().filter(e => e.builtin || e.id !== id);
+            saveStoredList('niobium_search_engines', engines);
+            if ((getPersistentValue('niobium_search_engine') || 'google') === id) setPersistentValue('niobium_search_engine','google');
+            renderPageContent('chrome://settings');
+            showToast('Custom search engine removed');
+        }
+        function renderCustomEngineList() {
+            const holder = document.getElementById('custom-engine-list');
+            if (!holder) return;
+            const custom = getSearchEngines().filter(e => !e.builtin);
+            holder.innerHTML = custom.map(e => `<div class="flex items-center justify-between gap-2 rounded-xl p-3" style="background:var(--m-omnibox)"><span class="text-sm truncate">${escapeHTML(e.name)}</span><button onclick="removeCustomSearchEngine('${escapeHTML(e.id)}')" class="text-xs text-red-500 font-medium">Remove</button></div>`).join('');
+        }
+
         // --- Initialization ---
         window.onload = () => {
             if (state.isDarkMode) document.body.classList.add('dark-theme');
@@ -444,7 +496,7 @@
                         targetUrl = 'https://' + targetUrl;
                     }
                 } else {
-                    targetUrl = 'https://www.google.com/search?q=' + encodeURIComponent(targetUrl);
+                    targetUrl = buildSearchUrl(targetUrl);
                 }
             }
 
@@ -782,34 +834,50 @@
                 return;
             }
 
-            // 5. Mobile Settings Page
+            // 5. Real, persistent browser settings and search-engine manager
             if (url === 'chrome://settings') {
+                const engines = getSearchEngines();
+                const selected = getPersistentValue('niobium_search_engine') || 'google';
                 viewport.innerHTML = `
-                    <div class="max-w-lg mx-auto p-4 space-y-3">
-                        <h1 class="text-lg font-medium mb-2">Settings</h1>
-                        <div class="rounded-2xl border divide-y overflow-hidden" style="border-color: var(--m-border); background-color: var(--m-card);">
-                            <div onclick="toggleDarkMode(); renderPageContent('chrome://settings');" class="p-4 flex items-center justify-between cursor-pointer">
-                                <div>
-                                    <div class="text-sm font-medium">Theme</div>
-                                    <div class="text-xs opacity-60">${state.isDarkMode ? 'Dark' : 'Light'}</div>
-                                </div>
-                                <span class="text-xs text-blue-600 font-medium">Change</span>
-                            </div>
-                            <div class="p-4 flex items-center justify-between">
-                                <div>
-                                    <div class="text-sm font-medium">Search engine</div>
-                                    <div class="text-xs opacity-60">Google</div>
-                                </div>
-                            </div>
-                            <div class="p-4 flex items-center justify-between">
-                                <div>
-                                    <div class="text-sm font-medium">Lite mode / Data Saver</div>
-                                    <div class="text-xs opacity-60">On</div>
+                    <div class="max-w-lg mx-auto p-4 space-y-4">
+                        <div><p class="text-xs uppercase tracking-widest opacity-55 mb-1">Niobium</p><h1 class="text-2xl font-semibold">Settings</h1><p class="text-sm opacity-65 mt-1">Your choices are saved on this device.</p></div>
+                        <section class="niobium-custom-card p-4 space-y-3">
+                            <h2 class="font-medium">Appearance</h2>
+                            <button onclick="toggleDarkMode(); renderPageContent('chrome://settings')" class="w-full flex items-center justify-between text-left">
+                                <span><span class="block text-sm font-medium">Dark theme</span><span class="block text-xs opacity-60">Saved automatically</span></span>
+                                <span class="text-sm font-semibold text-blue-600">${state.isDarkMode ? 'ON' : 'OFF'}</span>
+                            </button>
+                            <div class="border-t pt-3" style="border-color:var(--m-border)">
+                                <div class="text-sm font-medium mb-2">Browser color</div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="applyNiobiumTheme('ocean');renderPageContent('chrome://settings')" class="theme-choice p-2 text-xs" style="background:#dff2ff;color:#12436b">Ocean</button>
+                                    <button onclick="applyNiobiumTheme('sky');renderPageContent('chrome://settings')" class="theme-choice p-2 text-xs" style="background:#f1faff;color:#17476e">Sky</button>
+                                    <button onclick="applyNiobiumTheme('indigo');renderPageContent('chrome://settings')" class="theme-choice p-2 text-xs" style="background:#e9eaff;color:#303b87">Indigo</button>
                                 </div>
                             </div>
-                        </div>
+                        </section>
+                        <section class="niobium-custom-card p-4 space-y-3">
+                            <div><h2 class="font-medium">Search engine</h2><p class="text-xs opacity-60 mt-1">Used whenever you type words instead of a website address.</p></div>
+                            <select id="search-engine-select" class="w-full p-3 rounded-xl border bg-transparent text-sm" style="border-color:var(--m-border);color:var(--m-text)" onchange="setSearchEngine(this.value)">
+                                ${engines.map(e => `<option value="${escapeHTML(e.id)}" ${e.id===selected?'selected':''}>${escapeHTML(e.name)}</option>`).join('')}
+                            </select>
+                            <div class="border-t pt-3 space-y-2" style="border-color:var(--m-border)">
+                                <h3 class="text-sm font-medium">Add custom search engine</h3>
+                                <input id="custom-engine-name" class="w-full p-3 rounded-xl border bg-transparent text-sm" style="border-color:var(--m-border);color:var(--m-text)" placeholder="Name (e.g. My Search)">
+                                <input id="custom-engine-url" class="w-full p-3 rounded-xl border bg-transparent text-sm" style="border-color:var(--m-border);color:var(--m-text)" placeholder="https://example.com/search?q={searchTerms}">
+                                <p class="text-xs opacity-60">Use {searchTerms} where the search words should go.</p>
+                                <button onclick="addCustomSearchEngine()" class="w-full rounded-xl py-3 font-semibold text-white" style="background:var(--m-accent)">Add search engine</button>
+                            </div>
+                            <div id="custom-engine-list" class="space-y-2"></div>
+                        </section>
+                        <section class="niobium-custom-card p-4 space-y-2">
+                            <h2 class="font-medium">Saved browser data</h2>
+                            <p class="text-xs opacity-60">Bookmarks, history, shortcuts, theme and search preferences are stored locally on this device.</p>
+                            <button onclick="showToast('Your browser settings are stored on this device.')" class="text-sm font-medium text-blue-600">Check storage</button>
+                        </section>
                     </div>
                 `;
+                renderCustomEngineList();
                 return;
             }
 
