@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -333,6 +334,14 @@ public class MainActivity extends Activity {
     }
 
     public class BrowserBridge {
+        @JavascriptInterface public String getPreference(String key) {
+            if (key == null) return null;
+            return getSharedPreferences("niobium_browser_data", MODE_PRIVATE).getString(key, null);
+        }
+        @JavascriptInterface public void setPreference(String key, String value) {
+            if (key == null || value == null) return;
+            getSharedPreferences("niobium_browser_data", MODE_PRIVATE).edit().putString(key, value).apply();
+        }
         @JavascriptInterface public void open(String url) { runOnUiThread(() -> openPage(url)); }
         @JavascriptInterface public void hideContent() { runOnUiThread(() -> hidePage()); }
         @JavascriptInterface public void setOverlayVisible(boolean visible) { runOnUiThread(() -> overlayVisible = visible); }
