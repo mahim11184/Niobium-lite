@@ -299,6 +299,19 @@
             isDesktopSite: false
         };
 
+        // Keep the Flappy Nyan shortcut pointed at the bundled game, even if an older
+        // saved shortcut list contains a stale or mistyped URL.
+        const flappyNyanUrl = 'file:///android_asset/games/flappy-nyan.html';
+        let flappyShortcut = state.shortcuts.find(item => item.title === 'Flappy Nyan' || (item.url || '').toLowerCase().includes('flappy-nyan'));
+        if (flappyShortcut) {
+            flappyShortcut.title = 'Flappy Nyan';
+            flappyShortcut.url = flappyNyanUrl;
+            flappyShortcut.icon = '🐱';
+        } else {
+            state.shortcuts.push({ title: 'Flappy Nyan', url: flappyNyanUrl, icon: '🐱', color: '#1a73e8' });
+        }
+        saveStoredList('niobium_shortcuts', state.shortcuts);
+
         // Cache website favicons in WebView localStorage (Android app data).
         const faviconCacheKey = 'niobium_favicon_cache_v1';
         let faviconCache = {};
@@ -405,9 +418,11 @@
             triggerLoadingBar();
 
             const isChromeInternal = targetUrl.startsWith('chrome://');
+            // Only this bundled local game file is allowed as an internal file URL.
+            const isLocalGame = targetUrl === 'file:///android_asset/games/flappy-nyan.html';
             const isUrlPattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/.*)?$/i.test(targetUrl);
 
-            if (!isChromeInternal) {
+            if (!isChromeInternal && !isLocalGame) {
                 if (isUrlPattern) {
                     if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
                         targetUrl = 'https://' + targetUrl;
