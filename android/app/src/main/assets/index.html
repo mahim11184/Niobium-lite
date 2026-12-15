@@ -20,6 +20,10 @@
             --m-accent: #1a73e8;
         }
 
+        /* Niobium blue theme presets */
+        .theme-ocean { --m-bg:#edf7ff; --m-toolbar:#f8fcff; --m-omnibox:#e0f0ff; --m-text:#102b46; --m-text-sec:#52718e; --m-border:#cfe5f7; --m-card:#f5faff; --m-tab-grid-bg:#e7f3ff; --m-accent:#087bd5; }
+        .theme-sky { --m-bg:#f0f8ff; --m-toolbar:#ffffff; --m-omnibox:#e8f4ff; --m-text:#18334d; --m-text-sec:#617d98; --m-border:#d6e9f8; --m-card:#f8fcff; --m-tab-grid-bg:#eaf5ff; --m-accent:#1688f5; }
+        .theme-indigo { --m-bg:#f1f2ff; --m-toolbar:#fafaff; --m-omnibox:#e6e9ff; --m-text:#242b55; --m-text-sec:#68709b; --m-border:#d9dcf6; --m-card:#f8f8ff; --m-tab-grid-bg:#e9ebff; --m-accent:#5265d9; }
         .dark-theme {
             --m-bg: #202124;
             --m-toolbar: #292a2d;
@@ -37,6 +41,8 @@
         }
 
         body {
+            background-image: radial-gradient(ellipse at 50% 0%, rgba(47,166,255,.18), transparent 48%), linear-gradient(160deg, #f4faff 0%, #eaf5ff 48%, #f8fbff 100%);
+            background-attachment: fixed;
             font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--m-bg);
             color: var(--m-text);
@@ -44,6 +50,11 @@
             overflow: hidden;
         }
 
+        #viewport { background:transparent !important; }
+        .niobium-custom-card { border:1px solid var(--m-border); background:var(--m-card); border-radius:18px; }
+        .theme-choice { min-height:76px; border-radius:16px; border:2px solid transparent; font-weight:600; transition:transform .18s ease,border-color .18s ease; }
+        .theme-choice:active { transform:scale(.96); }
+        .theme-choice.selected { border-color:var(--m-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--m-accent) 16%,transparent); }
         /* Hide scrollbars cleanly for mobile feel */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -239,6 +250,10 @@
                         <span>Dark theme</span>
                     </div>
                     <input id="dark-theme-checkbox" type="checkbox" class="w-4 h-4 accent-blue-600 pointer-events-none">
+                </button>
+                <button onclick="navigateActiveTab('chrome://customize'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
+                    <span>Customize Niobium</span>
                 </button>
                 <button onclick="navigateActiveTab('chrome://settings'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
                     <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -712,6 +727,30 @@
                 return;
             }
 
+            // Niobium appearance customization
+            if (url === 'chrome://customize') {
+                const chosen = localStorage.getItem('niobium_theme') || 'ocean';
+                viewport.innerHTML = `
+                    <div class="max-w-lg mx-auto p-4 space-y-4">
+                        <div><p class="text-xs uppercase tracking-widest opacity-55 mb-1">Appearance</p><h1 class="text-2xl font-semibold">Customize Niobium</h1><p class="text-sm opacity-65 mt-1">Make your browser feel like yours.</p></div>
+                        <section class="niobium-custom-card p-4 space-y-3">
+                            <h2 class="font-medium">Browser color</h2>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="applyNiobiumTheme('ocean')" data-theme-choice="ocean" class="theme-choice p-3 text-sm" style="background:linear-gradient(145deg,#dff2ff,#78c7ff);color:#12436b">Ocean</button>
+                                <button onclick="applyNiobiumTheme('sky')" data-theme-choice="sky" class="theme-choice p-3 text-sm" style="background:linear-gradient(145deg,#f1faff,#9bd7ff);color:#17476e">Sky</button>
+                                <button onclick="applyNiobiumTheme('indigo')" data-theme-choice="indigo" class="theme-choice p-3 text-sm" style="background:linear-gradient(145deg,#e9eaff,#9ba8ff);color:#303b87">Indigo</button>
+                            </div>
+                        </section>
+                        <section class="niobium-custom-card p-4">
+                            <h2 class="font-medium mb-2">Background</h2>
+                            <p class="text-sm opacity-65">A soft blue gradient with a subtle glow is enabled on your new tab and browser pages.</p>
+                            <div class="mt-3 h-24 rounded-xl" style="background:radial-gradient(circle at 50% 0%,#70c8ff88,transparent 65%),linear-gradient(145deg,#e9f6ff,#d9eaff,#f8fbff)"></div>
+                        </section>
+                    </div>`;
+                document.querySelectorAll('[data-theme-choice]').forEach(el => el.classList.toggle('selected', el.dataset.themeChoice === chosen));
+                return;
+            }
+
             // 5. Mobile Settings Page
             if (url === 'chrome://settings') {
                 viewport.innerHTML = `
@@ -751,6 +790,16 @@
         }
 
         // --- Mobile Actions & Helpers ---
+        function applyNiobiumTheme(theme) {
+            const allowed = ['ocean','sky','indigo'];
+            if (!allowed.includes(theme)) theme = 'ocean';
+            document.body.classList.remove('theme-ocean','theme-sky','theme-indigo');
+            document.body.classList.add('theme-' + theme);
+            try { localStorage.setItem('niobium_theme', theme); } catch (_) {}
+            if (getActiveTab()?.url === 'chrome://customize') renderPageContent('chrome://customize');
+            showToast('Niobium theme updated');
+        }
+
         function toggleDarkMode() {
             state.isDarkMode = !state.isDarkMode;
             try { localStorage.setItem('niobium_dark_mode', state.isDarkMode ? '1' : '0'); } catch (_) {}
@@ -866,6 +915,13 @@
             if (!tab || tab.url.startsWith('chrome://')) { showToast('Nothing to download'); return; }
             if (window.Niobium) Niobium.download(tab.url);
         }
+
+        // Restore the user's selected Niobium appearance.
+        (function restoreNiobiumTheme() {
+            let theme = 'ocean';
+            try { theme = localStorage.getItem('niobium_theme') || 'ocean'; } catch (_) {}
+            document.body.classList.add(['ocean','sky','indigo'].includes(theme) ? 'theme-' + theme : 'theme-ocean');
+        })();
 
         // --- Event Listeners ---
         function setupEventListeners() {
