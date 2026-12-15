@@ -64,6 +64,24 @@
             animation: mobileLoad 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
 
+        /* Smooth, lightweight motion throughout the browser UI */
+        @keyframes pageEnter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shortcutPop { 0% { opacity: 0; transform: translateY(12px) scale(.88); } 75% { opacity: 1; transform: translateY(-2px) scale(1.025); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes brandReveal { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes menuReveal { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        #viewport > div { animation: pageEnter .38s cubic-bezier(.2,.75,.25,1) both; }
+        .niobium-brand { display:flex; align-items:center; justify-content:center; gap:12px; margin:5px 0 24px; animation:brandReveal .55s cubic-bezier(.2,.8,.2,1) both; }
+        .niobium-mark { width:43px; height:43px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:white; font-size:26px; font-weight:800; background:linear-gradient(135deg,#1688f5,#00c7d9); box-shadow:0 5px 14px rgba(0,155,220,.22); }
+        .niobium-word { font-size:39px; line-height:1; font-weight:600; letter-spacing:-1.7px; color:var(--m-text); }
+        .shortcut-item { animation:shortcutPop .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--shortcut-index) * 55ms + 100ms); transition:transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+        .shortcut-item:active { transform:scale(.91); opacity:.75; }
+        .shortcut-icon { overflow:hidden; transition:transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease; }
+        .shortcut-item:active .shortcut-icon { transform:scale(.92); box-shadow:0 2px 5px rgba(0,0,0,.12); }
+        .shortcut-icon img { width:27px; height:27px; object-fit:contain; border-radius:6px; }
+        .shortcut-fallback { font-weight:700; font-size:19px; color:#fff; }
+        #mobile-menu-backdrop:not(.hidden) > div { animation:menuReveal .2s ease-out both; }
+        button, input, .tab-card { transition-duration:.2s; }
+        #loading-bar.loading-active { will-change:width,opacity; }
         /* Tab Switcher Card Elevation */
         .tab-card {
             transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -265,6 +283,40 @@
             isIncognito: false,
             isDesktopSite: false
         };
+
+        // Cache website favicons in WebView localStorage (Android app data).
+        const faviconCacheKey = 'niobium_favicon_cache_v1';
+        let faviconCache = {};
+        try { faviconCache = JSON.parse(localStorage.getItem(faviconCacheKey) || '{}') || {}; } catch (_) {}
+        function cacheShortcutFavicons() {
+            document.querySelectorAll('.shortcut-icon[data-shortcut-url]').forEach(el => {
+                const pageUrl = el.getAttribute('data-shortcut-url');
+                if (!pageUrl || pageUrl.startsWith('file:')) return;
+                let host;
+                try { host = new URL(pageUrl).hostname; } catch (_) { return; }
+                const cached = faviconCache[host];
+                if (cached) { el.innerHTML = '<img alt="" src="' + cached + '">'; return; }
+                const iconUrl = 'https://www.google.com/s2/favicons?domain_url=' + encodeURIComponent(pageUrl) + '&sz=64';
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = canvas.height = 64;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, 64, 64);
+                        const dataUrl = canvas.toDataURL('image/png');
+                        faviconCache[host] = dataUrl;
+                        try { localStorage.setItem(faviconCacheKey, JSON.stringify(faviconCache)); } catch (_) {}
+                        el.innerHTML = '<img alt="" src="' + dataUrl + '">';
+                    } catch (_) {
+                        el.innerHTML = '<img alt="" src="' + iconUrl + '">';
+                    }
+                };
+                img.onerror = () => {};
+                img.src = iconUrl;
+            });
+        }
 
         // --- Initialization ---
         window.onload = () => {
@@ -545,14 +597,10 @@
                                 <p class="text-xs text-gray-400 leading-relaxed">Chrome won't save your browsing history, cookies, or site data while in Incognito tabs.</p>
                             </div>
                         ` : `
-                            <!-- Mobile Google Wordmark -->
-                            <div class="text-5xl font-medium tracking-tight mb-6 select-none flex items-center">
-                                <span style="color:#4285F4">G</span>
-                                <span style="color:#EA4335">o</span>
-                                <span style="color:#FBBC05">o</span>
-                                <span style="color:#4285F4">g</span>
-                                <span style="color:#34A853">l</span>
-                                <span style="color:#EA4335">e</span>
+                            <!-- Niobium brand wordmark -->
+                            <div class="niobium-brand select-none" aria-label="Niobium">
+                                <span class="niobium-mark">N</span>
+                                <span class="niobium-word">Niobium</span>
                             </div>
 
                             <!-- Large Mobile Search Pill -->
@@ -567,12 +615,12 @@
                                 </button>
                             </form>
 
-                            <!-- 4x2 Mobile Site Shortcuts Grid -->
-                            <div class="grid grid-cols-4 gap-y-5 gap-x-2 w-full mb-8">
-                                ${state.shortcuts.slice(0, 8).map(bm => `
-                                    <div onclick="navigateActiveTab('${bm.url}')" class="flex flex-col items-center cursor-pointer active:opacity-70">
-                                        <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-base mb-1.5 shadow-sm" style="background-color: ${bm.color};">
-                                            ${bm.icon}
+                            <!-- Website shortcuts with cached real favicons -->
+                            <div class="grid grid-cols-4 gap-y-5 gap-x-2 w-full mb-8 shortcut-grid">
+                                ${state.shortcuts.slice(0, 8).map((bm, index) => `
+                                    <div onclick="navigateActiveTab('${bm.url}')" class="shortcut-item flex flex-col items-center cursor-pointer" style="--shortcut-index:${index}">
+                                        <div class="shortcut-icon w-12 h-12 rounded-full flex items-center justify-center mb-1.5 shadow-sm" data-shortcut-url="${escapeHTML(bm.url)}" style="background-color:${bm.color || '#e8f0fe'};">
+                                            ${bm.url.startsWith('file:') ? '🐱' : '<span class="shortcut-fallback">${escapeHTML((bm.title || '?').charAt(0).toUpperCase())}</span>'}
                                         </div>
                                         <span class="text-xs truncate w-16 text-center opacity-90">${escapeHTML(bm.title)}</span>
                                     </div>
@@ -593,6 +641,7 @@
                         `}
                     </div>
                 `;
+                cacheShortcutFavicons();
                 return;
             }
 
