@@ -415,11 +415,33 @@
         }
 
         // --- Initialization ---
-        window.onload = () => {
-            restoreNiobiumAppearance();
-            createNewTab('chrome://newtab');
-            setupEventListeners();
-        };
+        // Do not wait for window.onload: remote fonts/CDN resources can delay it
+        // indefinitely on slow or offline connections, leaving the toolbar inert.
+        function initializeNiobium() {
+            if (window.__niobiumInitialized) return;
+            window.__niobiumInitialized = true;
+            try {
+                restoreNiobiumAppearance();
+                createNewTab('chrome://newtab');
+                setupEventListeners();
+            } catch (error) {
+                console.error('Niobium initialization failed:', error);
+                const viewport = document.getElementById('viewport');
+                if (viewport) {
+                    viewport.innerHTML = '<div style="padding:24px;text-align:center;color:#b42318"><h2>Niobium could not start</h2><p>Please close and reopen the app.</p></div>';
+                }
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeNiobium, { once: true });
+        } else {
+            initializeNiobium();
+        }
+
+        window.addEventListener('error', function(event) {
+            console.error('Niobium JavaScript error:', event.message, event.filename, event.lineno);
+        });
 
         // --- Tab Management ---
         function createNewTab(url = 'chrome://newtab') {
