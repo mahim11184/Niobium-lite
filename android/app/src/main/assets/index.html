@@ -416,7 +416,7 @@
 
         // --- Initialization ---
         window.onload = () => {
-            if (state.isDarkMode) document.body.classList.add('dark-theme');
+            restoreNiobiumAppearance();
             createNewTab('chrome://newtab');
             setupEventListeners();
         };
@@ -1015,12 +1015,26 @@
             if (window.Niobium) Niobium.download(tab.url);
         }
 
-        // Restore the user's selected Niobium appearance.
-        (function restoreNiobiumTheme() {
+        // Restore appearance from Android SharedPreferences every time the browser UI starts.
+        // This keeps the selected colors and dark mode after the app is closed or recreated.
+        function restoreNiobiumAppearance() {
             let theme = 'ocean';
+            let dark = false;
             try { theme = getPersistentValue('niobium_theme') || 'ocean'; } catch (_) {}
-            document.body.classList.add(['ocean','sky','indigo'].includes(theme) ? 'theme-' + theme : 'theme-ocean');
-        })();
+            try { dark = getPersistentValue('niobium_dark_mode') === '1'; } catch (_) {}
+            if (!['ocean','sky','indigo'].includes(theme)) theme = 'ocean';
+
+            document.body.classList.remove('theme-ocean','theme-sky','theme-indigo');
+            document.body.classList.add('theme-' + theme);
+            document.body.classList.toggle('dark-theme', dark);
+            state.isDarkMode = dark;
+
+            const darkToggle = document.getElementById('dark-theme-checkbox');
+            if (darkToggle) darkToggle.checked = dark;
+        }
+
+        // Also restore after Android recreates or returns the WebView to the foreground.
+        window.addEventListener('pageshow', restoreNiobiumAppearance);
 
         // --- Event Listeners ---
         function setupEventListeners() {
