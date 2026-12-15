@@ -647,15 +647,15 @@
                     <div class="max-w-lg mx-auto p-4">
                         <h1 class="text-lg font-medium mb-4">Downloads</h1>
                         <div class="space-y-2.5">
-                            ${realDownloads.map(dl => `
-                                <div onclick="Niobium.openDownload(${Number(0)});" class="p-3.5 rounded-2xl border flex items-center justify-between active:bg-black/5 cursor-pointer" style="border-color: var(--m-border); background-color: var(--m-card);">
+                            ${realDownloads.length ? realDownloads.map(dl => `
+                                <div onclick="Niobium.openDownload(${dl.id});" class="p-3.5 rounded-2xl border flex items-center justify-between active:bg-black/5 cursor-pointer" style="border-color: var(--m-border); background-color: var(--m-card);">
                                     <div>
                                         <div class="text-sm font-medium text-blue-600">${escapeHTML(dl.title || 'Download')}</div>
                                         <div class="text-xs opacity-60 mt-0.5">${escapeHTML(dl.size || '')} • ${escapeHTML(dl.status || '')}</div>
                                     </div>
-                                    <span class="text-xs font-medium text-emerald-600">Saved</span>
+                                    <span class="text-xs font-medium text-emerald-600">${escapeHTML(dl.status || "Saved")}</span><button onclick="event.stopPropagation();Niobium.removeDownload(${dl.id});" class="ml-2 text-xs text-red-500">Remove</button>
                                 </div>
-                            `).join('')}
+                            `).join('') : '<p class="text-sm opacity-60 text-center py-12">No downloads yet.</p>'}
                         </div>
                     </div>
                 `;
