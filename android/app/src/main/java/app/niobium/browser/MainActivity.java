@@ -76,56 +76,59 @@ public class MainActivity extends Activity {
     }
     private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private void buildShell() {
-        // Keep the app inside the usable screen area; Android handles status/navigation bar insets.
         getWindow().getDecorView().setSystemUiVisibility(0);
-        root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.WHITE);
-        root.setClipChildren(true); root.setClipToPadding(true);
+        root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.WHITE); root.setClipChildren(true); root.setClipToPadding(true);
 
-        // TOP: responsive search/address bar. All widths are weighted or compact fixed dp slots.
-        bottomBar=new LinearLayout(this); bottomBar.setOrientation(LinearLayout.HORIZONTAL);
-        bottomBar.setGravity(Gravity.CENTER_VERTICAL); bottomBar.setPadding(dp(8),dp(6),dp(8),dp(6));
-        bottomBar.setBackgroundColor(Color.WHITE); bottomBar.setClipChildren(true);
-        leafButton=action(theme.icon,30,()->active().loadUrl("file:///android_asset/index.html"));
-        bottomBar.addView(leafButton,new LinearLayout.LayoutParams(dp(44),dp(52)));
-        address=new EditText(this); address.setSingleLine(true); address.setTextSize(17); address.setTextColor(0xff5d6870);
-        address.setHintTextColor(0xff929ba1); address.setHint("Search or enter URL"); address.setPadding(dp(14),0,dp(8),0);
-        address.setMinWidth(0); address.setBackground(shape(0xfff0f1f2,0,dp(32)));
+        // Chrome-style mobile toolbar, implemented with native controls so every action
+        // operates on the real Android WebView rather than a simulated HTML preview.
+        topBar=new LinearLayout(this); topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL); topBar.setPadding(dp(7),dp(7),dp(7),dp(7));
+        topBar.setBackgroundColor(Color.WHITE); topBar.setClipChildren(true);
+
+        leafButton=action("⌂",23,()->active().loadUrl("file:///android_asset/index.html"));
+        topBar.addView(leafButton,new LinearLayout.LayoutParams(dp(38),dp(42)));
+
+        address=new EditText(this); address.setSingleLine(true); address.setTextSize(14);
+        address.setTextColor(0xff202124); address.setHintTextColor(0xff6f777d);
+        address.setHint("Search or type URL"); address.setPadding(dp(13),0,dp(8),0);
+        address.setMinWidth(0); address.setBackground(shape(0xfff1f3f4,0,dp(28)));
         address.setSelectAllOnFocus(true); address.setImeOptions(EditorInfo.IME_ACTION_GO);
         address.setOnEditorActionListener((v,id,event)->{if(id==EditorInfo.IME_ACTION_GO){navigate(address.getText().toString());return true;}return false;});
-        LinearLayout.LayoutParams addressParams=new LinearLayout.LayoutParams(0,dp(52),1f);
-        addressParams.leftMargin=dp(4); addressParams.rightMargin=dp(4);
-        bottomBar.addView(address,addressParams);
-        TextView go=action("GO",17,()->navigate(address.getText().toString())); go.setTextColor(theme.accent); go.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        bottomBar.addView(go,new LinearLayout.LayoutParams(dp(42),dp(52)));
-        paletteButton=action("🎨",25,()->showThemes()); paletteButton.setTextColor(theme.accent);
-        bottomBar.addView(paletteButton,new LinearLayout.LayoutParams(dp(44),dp(52)));
-        View underline=new View(this); underline.setBackgroundColor(theme.accent);
-        LinearLayout searchWrap=new LinearLayout(this); searchWrap.setOrientation(LinearLayout.VERTICAL);
-        searchWrap.addView(bottomBar,new LinearLayout.LayoutParams(-1,dp(68)));
-        searchWrap.addView(underline,new LinearLayout.LayoutParams(-1,dp(4)));
-        root.addView(searchWrap,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout.LayoutParams addressParams=new LinearLayout.LayoutParams(0,dp(42),1f);
+        addressParams.leftMargin=dp(3); addressParams.rightMargin=dp(3);
+        topBar.addView(address,addressParams);
+
+        TextView reload=action("↻",24,()->active().reload());
+        topBar.addView(reload,new LinearLayout.LayoutParams(dp(36),dp(42)));
+        tabButton=action("▢",22,()->showTabs());
+        topBar.addView(tabButton,new LinearLayout.LayoutParams(dp(38),dp(42)));
+        TextView menu=action("⋮",27,()->showMenu());
+        topBar.addView(menu,new LinearLayout.LayoutParams(dp(34),dp(42)));
+
+        View progressLine=new View(this); progressLine.setBackgroundColor(theme.accent);
+        LinearLayout header=new LinearLayout(this); header.setOrientation(LinearLayout.VERTICAL);
+        header.addView(topBar,new LinearLayout.LayoutParams(-1,dp(56)));
+        header.addView(progressLine,new LinearLayout.LayoutParams(-1,dp(2)));
+        root.addView(header,new LinearLayout.LayoutParams(-1,-2));
 
         pageHost=new FrameLayout(this); pageHost.setClipChildren(true);
         root.addView(pageHost,new LinearLayout.LayoutParams(-1,0,1f));
-
-        // BOTTOM: four equally sized navigation targets; no fixed total width.
-        topBar=new LinearLayout(this); topBar.setOrientation(LinearLayout.HORIZONTAL);
-        topBar.setGravity(Gravity.CENTER); topBar.setPadding(dp(6),dp(4),dp(6),dp(4));
-        topBar.setBackgroundColor(Color.WHITE); topBar.setClipChildren(true);
-        topBar.addView(action("←",32,()->goBack()),new LinearLayout.LayoutParams(0,dp(64),1f));
-        topBar.addView(action("⌂",34,()->active().loadUrl("file:///android_asset/index.html")),new LinearLayout.LayoutParams(0,dp(64),1f));
-        tabButton=action("▦",30,()->showTabs()); topBar.addView(tabButton,new LinearLayout.LayoutParams(0,dp(64),1f));
-        topBar.addView(action("☰",29,()->showMenu()),new LinearLayout.LayoutParams(0,dp(64),1f));
-        root.addView(topBar,new LinearLayout.LayoutParams(-1,dp(72)));
-
         setContentView(root); applyTheme();
     }
     private void applyTheme(){
-        root.setBackgroundColor(theme.background); leafButton.setText(theme.icon); paletteButton.setText("🎨"); paletteButton.setTextColor(theme.accent);
-        address.setBackground(shape(theme.soft,0,48)); address.setHintTextColor(0xff929ba1);
-        for(int i=0;i<topBar.getChildCount();i++) ((TextView)topBar.getChildAt(i)).setTextColor(theme.ink);
-        topBar.setBackgroundColor(Color.WHITE); bottomBar.setBackgroundColor(Color.WHITE);
-        View underline=((LinearLayout)root.getChildAt(0)).getChildAt(1); underline.setBackgroundColor(theme.accent);
+        root.setBackgroundColor(theme.background);
+        leafButton.setTextColor(theme.ink);
+        address.setBackground(shape(theme.soft,0,dp(28)));
+        address.setTextColor(theme.ink); address.setHintTextColor(0xff929ba1);
+        for(int i=0;i<topBar.getChildCount();i++){
+            View v=topBar.getChildAt(i);
+            if(v instanceof TextView && v!=address)((TextView)v).setTextColor(theme.ink);
+        }
+        topBar.setBackgroundColor(theme.background);
+        View header=root.getChildAt(0);
+        if(header instanceof LinearLayout && ((LinearLayout)header).getChildCount()>1)
+            ((LinearLayout)header).getChildAt(1).setBackgroundColor(theme.accent);
     }
     private WebView active(){return tabs.get(current);}
     private WebView createWebView(){
@@ -178,7 +181,7 @@ public class MainActivity extends Activity {
         }
     }
     private void addTab(String url){WebView w=createWebView();tabs.add(w);titles.add("New tab");pageHost.addView(w,new FrameLayout.LayoutParams(-1,-1));switchTab(tabs.size()-1);w.loadUrl(url);}
-    private void switchTab(int index){if(index<0||index>=tabs.size())return;current=index;for(int i=0;i<tabs.size();i++)tabs.get(i).setVisibility(i==current?View.VISIBLE:View.GONE);tabButton.setText("▦");String u=active().getUrl();address.setText(u==null||u.startsWith("file:")?"":u);}
+    private void switchTab(int index){if(index<0||index>=tabs.size())return;current=index;for(int i=0;i<tabs.size();i++)tabs.get(i).setVisibility(i==current?View.VISIBLE:View.GONE);tabButton.setText(tabs.size()>99?":D":String.valueOf(tabs.size()));String u=active().getUrl();address.setText(u==null||u.startsWith("file:")?"":u);}
     private void showTabs(){String[] items=new String[tabs.size()+1];for(int i=0;i<tabs.size();i++)items[i]=(i==current?"✓ ":"")+(titles.get(i).isEmpty()?"New tab":titles.get(i));items[tabs.size()]="＋ New tab";new AlertDialog.Builder(this).setTitle("Niobium tabs").setItems(items,(d,n)->{if(n==tabs.size())addTab("file:///android_asset/index.html");else switchTab(n);}).setNeutralButton("Close current tab",(d,n)->closeTab()).show();}
     private void closeTab(){if(tabs.size()<=1){active().loadUrl("file:///android_asset/index.html");return;}WebView w=active();pageHost.removeView(w);w.destroy();tabs.remove(current);titles.remove(current);switchTab(Math.max(0,current-1));}
     private void showThemes(){String[] names=new String[themes.length];for(int i=0;i<themes.length;i++)names[i]=themes[i].icon+"  "+themes[i].name+(themes[i]==theme?"  ✓":"");new AlertDialog.Builder(this).setTitle("Choose your Niobium theme").setItems(names,(d,n)->{theme=themes[n];applyTheme();}).show();}
