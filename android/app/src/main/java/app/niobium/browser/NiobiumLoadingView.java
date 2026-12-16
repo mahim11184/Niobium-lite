@@ -18,7 +18,6 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
-import androidx.annotation.Nullable;
 
 /**
  * NiobiumLoadingView
@@ -85,12 +84,12 @@ public class NiobiumLoadingView extends View {
         init();
     }
 
-    public NiobiumLoadingView(Context context, @Nullable AttributeSet attrs) {
+    public NiobiumLoadingView(Context context, AttributeSet attrs) {
         super(context, attrs);
         init();
     }
 
-    public NiobiumLoadingView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+    public NiobiumLoadingView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         init();
     }
