@@ -26,6 +26,8 @@ import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.SslErrorHandler;
+import android.net.http.SslError;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
@@ -87,7 +89,7 @@ public class MainActivity extends Activity {
         // Keep the supplied HTML toolbar interactive while sending page-area gestures
         // through to the real Android WebView underneath its transparent viewport.
         browserUi.setOnTouchListener((view, event) -> {
-            if (externalPage && !overlayVisible && event.getY() >= dp(59)) {
+            if (externalPage && !overlayVisible && event.getY() >= dp(59) && event.getY() < view.getHeight() - dp(48)) {
                 MotionEvent forwarded = MotionEvent.obtain(event);
                 forwarded.offsetLocation(0, -dp(59));
                 page.dispatchTouchEvent(forwarded);
@@ -100,6 +102,9 @@ public class MainActivity extends Activity {
         page.setDownloadListener((url, userAgent, disposition, mimeType, length) ->
             startDownload(url, userAgent, disposition, mimeType));
         page.setWebChromeClient(new WebChromeClient() {
+            @Override public void onProgressChanged(WebView view, int progress) {
+                browserUi.evaluateJavascript("if(window.setNativeLoadingProgress)setNativeLoadingProgress(" + progress + ")", null);
+            }
             @Override public void onReceivedTitle(WebView view, String title) {
                 if (title != null && !title.trim().isEmpty()) {
                     currentTitle = title;
@@ -116,24 +121,32 @@ public class MainActivity extends Activity {
                 externalPage = true;
                 pageLoadFailed = false;
                 overlayVisible = false;
-                browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
+                browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.setNativeLoadingProgress)setNativeLoadingProgress(5);if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
             }
             @Override public void onPageFinished(WebView view, String url) {
                 CookieManager.getInstance().flush();
                 browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
                 if (!pageLoadFailed) {
                     overlayVisible = false;
-                    browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError()", null);
+                    browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.setNativeLoadingProgress)setNativeLoadingProgress(100)", null);
                 }
                 notifyPageChanged(url);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    String message = error == null ? "Page failed to load" : error.getDescription().toString();
-                    pageLoadFailed = true;
-                    overlayVisible = true;
-                    browserUi.evaluateJavascript("if(window.showOfflineError)showOfflineError(" + JSONObject.quote(view.getUrl()) + "," + JSONObject.quote(message) + ")", null);
+                if (request != null && request.isForMainFrame()) {
+                    String message = error == null ? "Network connection failed" : error.getDescription().toString();
+                    showNativePageError(request.getUrl() == null ? view.getUrl() : request.getUrl().toString(), message);
                 }
+            }
+            @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse response) {
+                if (request != null && request.isForMainFrame() && response != null && response.getStatusCode() >= 400) {
+                    showNativePageError(request.getUrl() == null ? view.getUrl() : request.getUrl().toString(),
+                        "HTTP " + response.getStatusCode() + " " + response.getReasonPhrase());
+                }
+            }
+            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                handler.cancel();
+                showNativePageError(view.getUrl(), "SSL connection error");
             }
         });
 
@@ -170,11 +183,22 @@ public class MainActivity extends Activity {
         fade.start();
     }
 
+    private void showNativePageError(String url, String message) {
+        pageLoadFailed = true;
+        overlayVisible = true;
+        String safeUrl = url == null ? "" : url;
+        String safeMessage = message == null ? "Network connection failed" : message;
+        browserUi.post(() -> browserUi.evaluateJavascript(
+            "if(window.showOfflineError)showOfflineError(" + JSONObject.quote(safeUrl) + "," + JSONObject.quote(safeMessage) + ")",
+            null));
+    }
+
     private void configureWebView(WebView webView) {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowFileAccessFromFileURLs(true);
         webView.getSettings().setAllowContentAccess(true);
         webView.getSettings().setSupportZoom(true);
         webView.getSettings().setBuiltInZoomControls(true);
