@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     private View studioSplash;
     private boolean browserUiReady;
     private boolean loadingAnimationComplete;
+    private boolean pageLoadFailed;
 
     private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -113,19 +114,23 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 externalPage = true;
+                pageLoadFailed = false;
                 overlayVisible = false;
                 browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
             }
             @Override public void onPageFinished(WebView view, String url) {
                 CookieManager.getInstance().flush();
                 browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
-                overlayVisible = false;
-                browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError()", null);
+                if (!pageLoadFailed) {
+                    overlayVisible = false;
+                    browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError()", null);
+                }
                 notifyPageChanged(url);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
                     String message = error == null ? "Page failed to load" : error.getDescription().toString();
+                    pageLoadFailed = true;
                     overlayVisible = true;
                     browserUi.evaluateJavascript("if(window.showOfflineError)showOfflineError(" + JSONObject.quote(view.getUrl()) + "," + JSONObject.quote(message) + ")", null);
                 }
