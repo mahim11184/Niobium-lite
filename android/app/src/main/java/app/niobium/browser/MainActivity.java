@@ -79,6 +79,19 @@ public class MainActivity extends Activity {
         browserUi.setBackgroundColor(Color.TRANSPARENT);
         browserUi.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         browserUi.addJavascriptInterface(new BrowserBridge(), "Niobium");
+        // Surface JavaScript failures from the browser UI instead of silently
+        // leaving a visible toolbar with an empty, non-interactive viewport.
+        browserUi.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                if (message != null && message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                    String detail = message.message() == null ? "Unknown JavaScript error" : message.message();
+                    android.util.Log.e("NiobiumUI", detail + " (line " + message.lineNumber() + ")");
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "Niobium UI error: " + detail, Toast.LENGTH_LONG).show());
+                }
+                return true;
+            }
+        });
         browserUi.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 browserUiReady = true;
