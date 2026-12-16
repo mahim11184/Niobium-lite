@@ -436,26 +436,77 @@
 
         function initAppDataStorage() {
             try {
-                const raw = window.Niobium && Niobium.getPreference
+                const raw = window.Niobium && typeof Niobium.getPreference === 'function'
                     ? Niobium.getPreference(APPDATA_KEY)
                     : localStorage.getItem(APPDATA_KEY);
                 if (!raw) return;
+
                 const data = JSON.parse(raw);
-                if (Array.isArray(data.bookmarks)) state.bookmarks = data.bookmarks;
-                if (Array.isArray(data.history)) state.history = data.history;
+                if (!data || typeof data !== 'object') throw new Error('Invalid saved browser data');
+
+                if (Array.isArray(data.bookmarks)) {
+                    state.bookmarks = data.bookmarks.filter(item =>
+                        item && typeof item.title === 'string' && typeof item.url === 'string'
+                    );
+                }
+                if (Array.isArray(data.history)) {
+                    state.history = data.history.filter(item =>
+                        item && typeof item.url === 'string'
+                    );
+                }
                 if (Array.isArray(data.downloads)) state.downloads = data.downloads;
-                if (Array.isArray(data.tabs)) state.tabs = data.tabs;
-                if (data.activeTabId) state.activeTabId = data.activeTabId;
+
+                // Never let an old/empty saved tab list erase the fresh startup tab.
+                if (Array.isArray(data.tabs) && data.tabs.length) {
+                    const restoredTabs = data.tabs.filter(tab =>
+                        tab && typeof tab.id === 'string' && typeof tab.url === 'string'
+                    ).map(tab => {
+                        const stack = Array.isArray(tab.historyStack)
+                            ? tab.historyStack.filter(url => typeof url === 'string')
+                            : [tab.url];
+                        if (!stack.length) stack.push(tab.url);
+                        const index = Math.max(0, Math.min(
+                            Number.isInteger(tab.historyIndex) ? tab.historyIndex : stack.length - 1,
+                            stack.length - 1
+                        ));
+                        return {
+                            id: tab.id,
+                            title: typeof tab.title === 'string' ? tab.title : getPageTitle(tab.url),
+                            url: tab.url,
+                            historyStack: stack,
+                            historyIndex: index
+                        };
+                    });
+                    if (restoredTabs.length) state.tabs = restoredTabs;
+                }
+
                 if (data.settings && typeof data.settings === 'object') {
                     Object.assign(state, data.settings);
                     applySavedSettings();
                 }
-                if (state.tabs.length) {
-                    const active = state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
-                    switchTab(active.id, false);
+
+                // Always leave the browser with a valid active tab and redraw the
+                // viewport after restoring AppData. This prevents an empty/stale
+                // saved tab list from leaving a visible but completely dead toolbar.
+                if (!Array.isArray(state.tabs) || state.tabs.length === 0) {
+                    state.tabs = [];
+                    const id = 'tab-' + Date.now();
+                    state.tabs.push({
+                        id,
+                        title: 'New tab',
+                        url: 'niobium://newtab',
+                        historyStack: ['niobium://newtab'],
+                        historyIndex: 0
+                    });
                 }
+                const active = state.tabs.find(tab => tab.id === data.activeTabId) || state.tabs[0];
+                switchTab(active.id, false);
             } catch (error) {
                 console.warn('Could not restore browser data:', error);
+                // Recover to a working new tab instead of leaving controls without
+                // an active tab when old AppData is malformed.
+                state.tabs = [];
+                createNewTab('niobium://newtab', false);
             }
         }
 
@@ -583,15 +634,19 @@
         }
 
         // --- Boot Sequence ---
-        window.addEventListener('DOMContentLoaded', async () => {
+        window.addEventListener('DOMContentLoaded', () => {
+            // Bind controls before restoring data so the toolbar is interactive
+            // even when saved AppData is old, empty, or malformed.
             setupEventListeners();
             applySavedSettings();
-
-            // Create initial tab immediately for instant UI responsiveness
             createNewTab('niobium://newtab', false);
+            initAppDataStorage();
 
-            // Hydrate saved AppData from cloud storage
-            await initAppDataStorage();
+            const active = getActiveTab();
+            if (active) {
+                updateMobileToolbar(active);
+                renderPageContent(active.url);
+            }
         });
 
         // --- Tab Management ---
