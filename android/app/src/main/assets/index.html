@@ -944,6 +944,9 @@
 
         // --- Viewport Rendering (Real WebView + Internal Pages) ---
         function renderPageContent(url) {
+            if (window.Niobium && Niobium.setHomeScreen) {
+                Niobium.setHomeScreen(url === 'niobium://newtab' && !state.isIncognito);
+            }
             const viewport = document.getElementById('viewport');
             const internalPage = url.startsWith('niobium://');
             document.body.style.backgroundColor = internalPage ? '' : 'transparent';
