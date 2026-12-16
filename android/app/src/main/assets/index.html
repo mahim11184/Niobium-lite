@@ -1594,9 +1594,18 @@
  <p style="font-size:10px;color:#64748b">Your tabs and bookmarks are still here.</p>
 </div>
 <script>
+window.setNativeLoadingProgress=function(progress){
+ var bar=document.getElementById('loading-bar');if(!bar)return;
+ bar.classList.remove('loading-active');
+ var value=Math.max(0,Math.min(100,Number(progress)||0));
+ bar.style.transition='width 120ms linear, opacity 180ms ease';
+ bar.style.width=value+'%';bar.style.opacity=value>=100?'0':'1';
+ if(value>=100){setTimeout(function(){bar.style.width='0%';bar.style.opacity='1';},260);}
+};
 window.showOfflineError=function(url,description){
  var box=document.getElementById('nb-offline-error');if(!box)return;
- var offline=description&&/internet|network|host|connect|unreachable|dns/i.test(description);
+ var reason=String(description||'').toLowerCase();
+ var offline=/internet|network|host|connect|unreachable|dns|timed out|err_name_not_resolved|err_connection|err_address|err_internet_disconnected/.test(reason);
  document.getElementById('nb-offline-title').textContent=offline?'You’re offline':'Webpage not available';
  document.getElementById('nb-offline-message').textContent=offline?'Niobium couldn’t connect to the internet. Check your connection, or play Flappy Nyan while you’re offline.':'This page couldn’t be loaded. The address may be unavailable, or the website may be temporarily down.';
  box.dataset.url=url||'';box.classList.add('show');
