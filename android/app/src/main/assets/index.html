@@ -517,9 +517,7 @@
             activeTabId: null,
             bookmarks: [...DEFAULT_BOOKMARKS],
             history: [],
-            downloads: [
-                { name: 'Niobium_Lite_Release_Notes.pdf', url: 'https://github.com', size: '312 KB', date: 'Today' }
-            ],
+            downloads: [],
             isDarkMode: false,
             isIncognito: false,
             isDesktopSite: false,
@@ -1154,30 +1152,20 @@
                 return;
             }
 
+            if (url === 'niobium://history') {
+                const rows = state.history.map((item,index) => '<div class="p-3 rounded-xl border flex gap-2" style="background:var(--nb-card);border-color:var(--nb-border)"><button class="flex-1 min-w-0 text-left" onclick="navigateActiveTab(\'' + escapeHTML(item.url) + '\')"><div class="text-sm font-medium truncate">' + escapeHTML(item.title || item.url) + '</div><div class="text-xs opacity-60 truncate">' + escapeHTML(item.url) + '</div><div class="text-[10px] opacity-50">' + escapeHTML(item.time || '') + '</div></button><button onclick="removeHistoryItem(' + index + ')" class="text-rose-500">✕</button></div>').join('');
+                viewport.innerHTML = '<div class="max-w-lg mx-auto p-4 pb-12"><div class="flex justify-between items-center mb-4"><h1 class="text-lg font-bold">History</h1><button onclick="clearBrowsingHistory()" class="text-xs text-rose-500">Clear history</button></div><div class="space-y-2">' + (rows || '<p class="text-sm opacity-60 text-center py-12">Your visited pages will appear here.</p>') + '</div></div>'; return;
+            }
+            if (url === 'niobium://bookmarks') {
+                const rows = state.bookmarks.map((item,index) => '<div class="p-3 rounded-xl border flex gap-2" style="background:var(--nb-card);border-color:var(--nb-border)"><button class="flex-1 min-w-0 text-left" onclick="navigateActiveTab(\'' + escapeHTML(item.url) + '\')"><div class="text-sm font-medium truncate">' + escapeHTML(item.title || item.url) + '</div><div class="text-xs opacity-60 truncate">' + escapeHTML(item.url) + '</div></button><button onclick="removeBookmark(' + index + ')" class="text-rose-500">✕</button></div>').join('');
+                viewport.innerHTML = '<div class="max-w-lg mx-auto p-4 pb-12"><div class="flex justify-between items-center mb-4"><h1 class="text-lg font-bold">Bookmarks</h1><button onclick="openAddBookmarkModal()" class="text-xs nb-accent-text">+ Add</button></div><div class="space-y-2">' + (rows || '<p class="text-sm opacity-60 text-center py-12">No bookmarks yet.</p>') + '</div></div>'; return;
+            }
             // 4. Downloads Page
             if (url === 'niobium://downloads') {
-                viewport.innerHTML = `
-                    <div class="max-w-lg mx-auto p-4">
-                        <h1 class="text-lg font-bold mb-4">Offline Pages & Downloads</h1>
-                        <div class="space-y-2.5">
-                            ${state.downloads.map(dl => `
-                                <div onclick="navigateActiveTab('${escapeHTML(dl.url)}')" class="p-3.5 rounded-2xl border flex items-center justify-between active:bg-black/5 cursor-pointer" style="border-color: var(--nb-border); background-color: var(--nb-card);">
-                                    <div class="flex items-center gap-3 overflow-hidden">
-                                        <img src="https://api.iconify.design/lucide/file-check-2.svg?color=%230ea5e9" alt="File" class="w-5 h-5 shrink-0">
-                                        <div class="overflow-hidden">
-                                            <div class="text-sm font-medium text-sky-500 truncate">${escapeHTML(dl.name)}</div>
-                                            <div class="text-xs opacity-60 mt-0.5">${dl.size} • ${dl.date}</div>
-                                        </div>
-                                    </div>
-                                    <span class="text-[11px] font-semibold text-emerald-500 shrink-0 ml-2">AppData</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-                return;
+                let items = []; try { if (window.Niobium && Niobium.getDownloads) items = JSON.parse(Niobium.getDownloads() || '[]'); } catch (e) {}
+                const rows = items.map(dl => '<div class="p-3 rounded-xl border flex gap-2" style="background:var(--nb-card);border-color:var(--nb-border)"><button class="flex-1 min-w-0 text-left" onclick="openNativeDownload(' + Number(dl.id) + ')"><div class="text-sm font-medium truncate">' + escapeHTML(dl.title || 'Download') + '</div><div class="text-xs opacity-60">' + escapeHTML(dl.status || 'Pending') + ' • ' + escapeHTML(dl.size || 'Size unknown') + '</div></button><button onclick="removeNativeDownload(' + Number(dl.id) + ')" class="text-rose-500">✕</button></div>').join('');
+                viewport.innerHTML = '<div class="max-w-lg mx-auto p-4 pb-12"><div class="flex justify-between items-center mb-4"><h1 class="text-lg font-bold">Downloads</h1><button onclick="renderPageContent(\'niobium://downloads\')" class="text-xs nb-accent-text">Refresh</button></div><div class="space-y-2">' + (rows || '<p class="text-sm opacity-60 text-center py-12">No downloads yet.</p>') + '</div></div>'; return;
             }
-
             // 5. Settings & AppData Management Page
             if (url === 'niobium://settings') {
                 viewport.innerHTML = `
@@ -1319,6 +1307,11 @@
             updateMobileToolbar(tab);
         };
 
+        window.removeHistoryItem = function(index) { state.history.splice(index,1); persistAppData(); renderPageContent('niobium://history'); };
+        window.clearBrowsingHistory = function() { state.history=[]; persistAppData(); renderPageContent('niobium://history'); };
+        window.recordNativeVisit = function(url,title) { if(state.isIncognito || !url || !/^https?:/i.test(url)) return; const first=state.history[0]; if(first && first.url===url){first.title=title||first.title;first.time=new Date().toLocaleString();} else state.history.unshift({title:title||getPageTitle(url),url,time:new Date().toLocaleString()}); state.history=state.history.slice(0,500); persistAppData(); };
+        window.openNativeDownload = function(id) { if(window.Niobium && Niobium.openDownload) Niobium.openDownload(id); };
+        window.removeNativeDownload = function(id) { if(window.Niobium && Niobium.removeDownload) { Niobium.removeDownload(id); setTimeout(() => renderPageContent('niobium://downloads'),300); } };
         window.removeBookmark = function(index) {
             state.bookmarks.splice(index, 1);
             persistAppData();
@@ -1367,14 +1360,7 @@
                 showToast('Open a website to save offline');
                 return;
             }
-            state.downloads.unshift({
-                name: `${tab.title.replace(/\s+/g, '_')}.mhtml`,
-                url: tab.url,
-                size: '640 KB',
-                date: 'Just now'
-            });
-            persistAppData();
-            showToast('Saved offline snapshot to AppData');
+            if (window.Niobium && Niobium.download) { Niobium.download(tab.url); showToast('Download started with Android Download Manager'); } else showToast('Native download service is unavailable');
         };
 
         window.shareCurrentPage = function() {
