@@ -32,13 +32,6 @@ import android.webkit.WebSettings;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.widget.ImageView;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdLoader;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.nativead.NativeAd;
-import com.google.android.gms.ads.nativead.NativeAdView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -55,11 +48,6 @@ public class MainActivity extends Activity {
     private boolean browserUiReady;
     private boolean loadingAnimationComplete;
     private boolean pageLoadFailed;
-    private LinearLayout nativeAdPanel;
-    private NativeAd loadedNativeAd;
-    private boolean homeScreenVisible;
-    private boolean adsInitialized;
-    private boolean nativeAdRequested;
 
     private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -96,14 +84,6 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(browserUi, new FrameLayout.LayoutParams(-1, -1));
-        nativeAdPanel = new LinearLayout(this);
-        nativeAdPanel.setOrientation(LinearLayout.VERTICAL);
-        nativeAdPanel.setPadding(dp(10), dp(5), dp(10), dp(7));
-        nativeAdPanel.setBackgroundColor(Color.rgb(244, 248, 252));
-        nativeAdPanel.setVisibility(View.GONE);
-        FrameLayout.LayoutParams adPanelParams = new FrameLayout.LayoutParams(-1, dp(146), Gravity.BOTTOM);
-        root.addView(nativeAdPanel, adPanelParams);
-
         // Keep the supplied HTML toolbar interactive while sending page-area gestures
         // through to the real Android WebView underneath its transparent viewport.
         browserUi.setOnTouchListener((view, event) -> {
@@ -163,133 +143,6 @@ public class MainActivity extends Activity {
     }
 
 
-
-    private void setNativeAdPanelVisible(boolean visible) {
-        if (nativeAdPanel == null || browserUi == null) return;
-        nativeAdPanel.setVisibility(visible ? View.VISIBLE : View.GONE);
-        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) browserUi.getLayoutParams();
-        params.bottomMargin = visible ? dp(146) : 0;
-        browserUi.setLayoutParams(params);
-    }
-
-    private void requestNativeAd() {
-        if (nativeAdRequested || isFinishing() || isDestroyed()) return;
-        nativeAdRequested = true;
-        boolean debugBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        String adUnitId = debugBuild
-            ? "ca-app-pub-3940256099942544/2247696110"
-            : "ca-app-pub-7265515878614953/5236194275";
-        AdLoader loader = new AdLoader.Builder(this, adUnitId)
-            .forNativeAd(ad -> {
-                if (isFinishing() || isDestroyed()) { ad.destroy(); return; }
-                if (loadedNativeAd != null) loadedNativeAd.destroy();
-                loadedNativeAd = ad;
-                showNativeAdIfNeeded();
-            })
-            .withAdListener(new AdListener() {
-                @Override public void onAdFailedToLoad(LoadAdError error) {
-                    nativeAdRequested = false;
-                    android.util.Log.w("NiobiumAds", "Native ad failed: " + error.getMessage());
-                }
-            })
-            .build();
-        loader.loadAd(new AdRequest.Builder().build());
-    }
-
-    private void showNativeAdIfNeeded() {
-        if (!homeScreenVisible || loadedNativeAd == null || nativeAdPanel == null) return;
-        nativeAdPanel.removeAllViews();
-        TextView attribution = new TextView(this);
-        attribution.setText("Ad");
-        attribution.setTextColor(Color.rgb(90, 100, 112));
-        attribution.setTextSize(10);
-        attribution.setPadding(dp(2), 0, 0, dp(3));
-        nativeAdPanel.addView(attribution, new LinearLayout.LayoutParams(-1, dp(17)));
-
-        NativeAdView adView = new NativeAdView(this);
-        GradientDrawable card = new GradientDrawable();
-        card.setColor(Color.WHITE);
-        card.setCornerRadius(dp(12));
-        card.setStroke(dp(1), Color.rgb(225, 232, 240));
-        adView.setBackground(card);
-        adView.setPadding(dp(10), dp(7), dp(10), dp(7));
-
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        ImageView icon = new ImageView(this);
-        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(44), dp(44));
-        iconParams.rightMargin = dp(10);
-        if (loadedNativeAd.getIcon() != null && loadedNativeAd.getIcon().getDrawable() != null) {
-            icon.setImageDrawable(loadedNativeAd.getIcon().getDrawable());
-            row.addView(icon, iconParams);
-            adView.setIconView(icon);
-        }
-
-        LinearLayout textColumn = new LinearLayout(this);
-        textColumn.setOrientation(LinearLayout.VERTICAL);
-        textColumn.setGravity(Gravity.CENTER_VERTICAL);
-        TextView headline = new TextView(this);
-        headline.setText(loadedNativeAd.getHeadline());
-        headline.setTextColor(Color.rgb(25, 35, 50));
-        headline.setTextSize(14);
-        headline.setTypeface(null, android.graphics.Typeface.BOLD);
-        headline.setMaxLines(1);
-        textColumn.addView(headline, new LinearLayout.LayoutParams(-1, -2));
-        adView.setHeadlineView(headline);
-        if (loadedNativeAd.getBody() != null && !loadedNativeAd.getBody().isEmpty()) {
-            TextView body = new TextView(this);
-            body.setText(loadedNativeAd.getBody());
-            body.setTextColor(Color.rgb(90, 100, 112));
-            body.setTextSize(11);
-            body.setMaxLines(2);
-            textColumn.addView(body, new LinearLayout.LayoutParams(-1, -2));
-            adView.setBodyView(body);
-        }
-        row.addView(textColumn, new LinearLayout.LayoutParams(0, -2, 1));
-
-        if (loadedNativeAd.getCallToAction() != null && !loadedNativeAd.getCallToAction().isEmpty()) {
-            TextView cta = new TextView(this);
-            cta.setText(loadedNativeAd.getCallToAction());
-            cta.setTextColor(Color.WHITE);
-            cta.setTextSize(11);
-            cta.setTypeface(null, android.graphics.Typeface.BOLD);
-            cta.setGravity(Gravity.CENTER);
-            cta.setPadding(dp(10), dp(8), dp(10), dp(8));
-            GradientDrawable ctaBg = new GradientDrawable();
-            ctaBg.setColor(Color.rgb(14, 165, 233));
-            ctaBg.setCornerRadius(dp(9));
-            cta.setBackground(ctaBg);
-            LinearLayout.LayoutParams ctaParams = new LinearLayout.LayoutParams(-2, -2);
-            ctaParams.leftMargin = dp(8);
-            row.addView(cta, ctaParams);
-            adView.setCallToActionView(cta);
-        }
-        adView.addView(row, new FrameLayout.LayoutParams(-1, -1));
-        adView.setNativeAd(loadedNativeAd);
-        nativeAdPanel.addView(adView, new LinearLayout.LayoutParams(-1, dp(108)));
-        setNativeAdPanelVisible(true);
-    }
-
-    private void setHomeScreen(boolean visible) {
-        homeScreenVisible = visible;
-        if (!visible) {
-            setNativeAdPanelVisible(false);
-            return;
-        }
-        if (loadedNativeAd != null) {
-            showNativeAdIfNeeded();
-            return;
-        }
-        setNativeAdPanelVisible(false);
-        if (!adsInitialized) {
-            adsInitialized = true;
-            MobileAds.initialize(this, status -> runOnUiThread(this::requestNativeAd));
-        } else {
-            requestNativeAd();
-        }
-    }
 
     private void showStudioSplash() {
         NiobiumLoadingView splash = new NiobiumLoadingView(this);
@@ -431,7 +284,6 @@ public class MainActivity extends Activity {
             if (key == null || value == null) return;
             getSharedPreferences("niobium_browser_data", MODE_PRIVATE).edit().putString(key, value).apply();
         }
-        @JavascriptInterface public void setHomeScreen(boolean visible) { runOnUiThread(() -> MainActivity.this.setHomeScreen(visible)); }
         @JavascriptInterface public void open(String url) { runOnUiThread(() -> openPage(url)); }
         @JavascriptInterface public void retryPage() { runOnUiThread(() -> { if (page != null && page.getUrl() != null) page.reload(); }); }
         @JavascriptInterface public void goHome() { runOnUiThread(() -> { overlayVisible = false; hidePage(); browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.createNewTab)createNewTab('niobium://newtab')", null); }); }
@@ -483,7 +335,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        if (loadedNativeAd != null) { loadedNativeAd.destroy(); loadedNativeAd = null; }
         if (page != null) page.destroy();
         if (browserUi != null) browserUi.destroy();
         super.onDestroy();
