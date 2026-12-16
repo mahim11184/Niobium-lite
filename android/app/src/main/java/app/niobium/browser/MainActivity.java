@@ -310,7 +310,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void open(String url) { runOnUiThread(() -> openPage(url)); }
         @JavascriptInterface public void retryPage() { runOnUiThread(() -> { if (page != null && page.getUrl() != null) page.reload(); }); }
-        @JavascriptInterface public void goHome() { runOnUiThread(() -> { overlayVisible = false; hidePage(); browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.createNewTab)createNewTab('niobium://newtab')", null); }); }
+        @JavascriptInterface public void goHome() { runOnUiThread(() -> { overlayVisible = false; hidePage(); browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.navigateActiveTab)navigateActiveTab('niobium://newtab')", null); }); }
         @JavascriptInterface public void hideContent() { runOnUiThread(() -> hidePage()); }
         @JavascriptInterface public void setOverlayVisible(boolean visible) { runOnUiThread(() -> overlayVisible = visible); }
         @JavascriptInterface public void setDesktopSite(boolean enabled) {
