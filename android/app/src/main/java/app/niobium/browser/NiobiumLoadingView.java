@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -99,7 +100,7 @@ public class NiobiumLoadingView extends View {
         card.setAlpha((int)(alpha*245)); border.setAlpha((int)(alpha*210)); top.setAlpha((int)(alpha*255));
         c.drawRoundRect(window,dp(20),dp(20),card); c.drawRoundRect(window,dp(20),dp(20),border);
         RectF header=new RectF(window.left,window.top,window.right,window.top+dp(17));
-        c.save(); c.clipRoundRect(window,dp(20),dp(20)); c.drawRect(header,top); c.restore();
+        Path windowClip = new Path(); windowClip.addRoundRect(window,dp(20),dp(20),Path.Direction.CW); c.save(); c.clipPath(windowClip); c.drawRect(header,top); c.restore();
         dot.setColor(Color.parseColor("#FF8B91")); c.drawCircle(window.left+dp(13),window.top+dp(9),dp(2.2f),dot);
         dot.setColor(Color.parseColor("#FFD36E")); c.drawCircle(window.left+dp(22),window.top+dp(9),dp(2.2f),dot);
         dot.setColor(Color.parseColor("#66E5B7")); c.drawCircle(window.left+dp(31),window.top+dp(9),dp(2.2f),dot);
@@ -110,7 +111,7 @@ public class NiobiumLoadingView extends View {
         line.setAlpha((int)(alpha*125)); c.drawRoundRect(pageLine2,dp(2),dp(2),line);
         line.setAlpha((int)(alpha*90)); c.drawRoundRect(pageLine3,dp(2),dp(2),line);
         // A moving cyan page-highlight sweeps across the browser window.
-        if(shine>-0.5f){Paint beam=new Paint(3);beam.setShader(new LinearGradient(window.left+shine*window.width(),window.top,window.left+(shine+.22f)*window.width(),window.bottom,Color.TRANSPARENT,Color.parseColor("#443EDBFF"),Shader.TileMode.CLAMP));c.save();c.clipRoundRect(window,dp(20),dp(20));c.drawRect(window,beam);c.restore();}
+        if(shine>-0.5f){Paint beam=new Paint(3);beam.setShader(new LinearGradient(window.left+shine*window.width(),window.top,window.left+(shine+.22f)*window.width(),window.bottom,Color.TRANSPARENT,Color.parseColor("#443EDBFF"),Shader.TileMode.CLAMP));Path shineClip = new Path(); shineClip.addRoundRect(window,dp(20),dp(20),Path.Direction.CW);c.save();c.clipPath(shineClip);c.drawRect(window,beam);c.restore();}
         c.restore();
         title.setAlpha(a); subtitle.setAlpha((int)(alpha*230)); footer.setAlpha((int)(alpha*190));
         c.drawText("NIOBIUM LITE",cx,cy+dp(99),title);
