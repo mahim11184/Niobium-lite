@@ -113,17 +113,21 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 externalPage = true;
-                browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
+                overlayVisible = false;
+                browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
             }
             @Override public void onPageFinished(WebView view, String url) {
                 CookieManager.getInstance().flush();
                 browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
+                overlayVisible = false;
+                browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError()", null);
                 notifyPageChanged(url);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
                     String message = error == null ? "Page failed to load" : error.getDescription().toString();
-                    browserUi.evaluateJavascript("if(window.showToast)showToast(" + JSONObject.quote(message) + ")", null);
+                    overlayVisible = true;
+                    browserUi.evaluateJavascript("if(window.showOfflineError)showOfflineError(" + JSONObject.quote(view.getUrl()) + "," + JSONObject.quote(message) + ")", null);
                 }
             }
         });
@@ -275,6 +279,8 @@ public class MainActivity extends Activity {
             getSharedPreferences("niobium_browser_data", MODE_PRIVATE).edit().putString(key, value).apply();
         }
         @JavascriptInterface public void open(String url) { runOnUiThread(() -> openPage(url)); }
+        @JavascriptInterface public void retryPage() { runOnUiThread(() -> { if (page != null && page.getUrl() != null) page.reload(); }); }
+        @JavascriptInterface public void goHome() { runOnUiThread(() -> { overlayVisible = false; hidePage(); browserUi.evaluateJavascript("if(window.hideOfflineError)hideOfflineError();if(window.createNewTab)createNewTab('niobium://newtab')", null); }); }
         @JavascriptInterface public void hideContent() { runOnUiThread(() -> hidePage()); }
         @JavascriptInterface public void setOverlayVisible(boolean visible) { runOnUiThread(() -> overlayVisible = visible); }
         @JavascriptInterface public void setDesktopSite(boolean enabled) {
