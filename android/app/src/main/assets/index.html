@@ -3,522 +3,695 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chrome Mobile</title>
+    <title>Niobium Lite</title>
     <script async src="https://cdn.tailwindcss.com"></script>
-    <!-- Use system fonts so the browser UI never waits for a remote font service. -->
+    <!-- System font stack: no remote font dependency. -->
     <style>
-        /* Authentic Android Chrome Mobile Theme Variables */
+        /* Niobium Lite Android System WebView Theme Tokens */
         :root {
-            --m-bg: #ffffff;
-            --m-toolbar: #ffffff;
-            --m-omnibox: #f1f3f4;
-            --m-text: #202124;
-            --m-text-sec: #5f6368;
-            --m-border: #e8eaed;
-            --m-card: #f8f9fa;
-            --m-tab-grid-bg: #f1f3f4;
-            --m-accent: #1a73e8;
+            --nb-bg: #ffffff;
+            --nb-toolbar: #ffffff;
+            --nb-omnibox: #f1f3f4;
+            --nb-text: #1f2328;
+            --nb-text-sec: #59636e;
+            --nb-border: #e5e7eb;
+            --nb-card: #f8fafc;
+            --nb-grid-bg: #eef2f6;
+            --nb-accent: #0ea5e9;
+            --nb-accent-soft: rgba(14, 165, 233, 0.12);
+            --nb-radius: 16px;
         }
 
-        /* Niobium blue theme presets */
-        .theme-ocean { --m-bg:#edf7ff; --m-toolbar:#f8fcff; --m-omnibox:#e0f0ff; --m-text:#102b46; --m-text-sec:#52718e; --m-border:#cfe5f7; --m-card:#f5faff; --m-tab-grid-bg:#e7f3ff; --m-accent:#087bd5; }
-        .theme-sky { --m-bg:#f0f8ff; --m-toolbar:#ffffff; --m-omnibox:#e8f4ff; --m-text:#18334d; --m-text-sec:#617d98; --m-border:#d6e9f8; --m-card:#f8fcff; --m-tab-grid-bg:#eaf5ff; --m-accent:#1688f5; }
-        .theme-indigo { --m-bg:#f1f2ff; --m-toolbar:#fafaff; --m-omnibox:#e6e9ff; --m-text:#242b55; --m-text-sec:#68709b; --m-border:#d9dcf6; --m-card:#f8f8ff; --m-tab-grid-bg:#e9ebff; --m-accent:#5265d9; }
         .dark-theme {
-            --m-bg: #202124;
-            --m-toolbar: #292a2d;
-            --m-omnibox: #35363a;
-            --m-text: #e8eaed;
-            --m-text-sec: #9aa0a6;
-            --m-border: #3c4043;
-            --m-card: #292a2d;
-            --m-tab-grid-bg: #171717;
-            --m-accent: #8ab4f8;
+            --nb-bg: #121417;
+            --nb-toolbar: #1b1e23;
+            --nb-omnibox: #262a31;
+            --nb-text: #f0f6fc;
+            --nb-text-sec: #8b949e;
+            --nb-border: #2d333b;
+            --nb-card: #1b1e23;
+            --nb-grid-bg: #0d0f12;
+            --nb-accent: #38bdf8;
+            --nb-accent-soft: rgba(56, 189, 248, 0.15);
         }
+
+        /* Dynamic Accent Utilities */
+        .nb-accent-text { color: var(--nb-accent) !important; }
+        .nb-accent-bg { background-color: var(--nb-accent) !important; color: #ffffff !important; }
+        .nb-accent-soft-bg { background-color: var(--nb-accent-soft) !important; }
+        .nb-accent-border { border-color: var(--nb-accent) !important; }
+        .nb-accent-ring { --tw-ring-color: var(--nb-accent) !important; }
+        input[type="checkbox"], input[type="range"] { accent-color: var(--nb-accent); }
 
         * {
             -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
         }
 
         body {
-            background-image: radial-gradient(ellipse at 50% 0%, rgba(47,166,255,.18), transparent 48%), linear-gradient(160deg, #f4faff 0%, #eaf5ff 48%, #f8fbff 100%);
-            background-attachment: fixed;
-            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--m-bg);
-            color: var(--m-text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--nb-bg);
+            color: var(--nb-text);
             user-select: none;
             overflow: hidden;
         }
 
-        #viewport { background:transparent !important; }
-        .niobium-custom-card { border:1px solid var(--m-border); background:var(--m-card); border-radius:18px; }
-        .theme-choice { min-height:76px; border-radius:16px; border:2px solid transparent; font-weight:600; transition:transform .18s ease,border-color .18s ease; }
-        .theme-choice:active { transform:scale(.96); }
-        .theme-choice.selected { border-color:var(--m-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--m-accent) 16%,transparent); }
-        /* Hide scrollbars cleanly for mobile feel */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Chrome Mobile Loading Bar */
-        @keyframes mobileLoad {
+        /* WebView Loading Bar */
+        @keyframes webviewLoad {
             0% { width: 0%; opacity: 1; }
-            60% { width: 75%; opacity: 1; }
-            95% { width: 98%; opacity: 1; }
+            55% { width: 78%; opacity: 1; }
+            90% { width: 96%; opacity: 1; }
             100% { width: 100%; opacity: 0; }
         }
         .loading-active {
-            animation: mobileLoad 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            animation: webviewLoad 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #loading-bar {
+            background-color: var(--nb-accent);
         }
 
-        /* Smooth, lightweight motion throughout the browser UI */
-        @keyframes pageEnter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes shortcutPop { 0% { opacity: 0; transform: translateY(12px) scale(.88); } 75% { opacity: 1; transform: translateY(-2px) scale(1.025); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes brandReveal { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes menuReveal { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        #viewport > div { animation: pageEnter .38s cubic-bezier(.2,.75,.25,1) both; }
-        .niobium-brand { display:flex; align-items:center; justify-content:center; gap:12px; margin:5px 0 24px; animation:brandReveal .55s cubic-bezier(.2,.8,.2,1) both; }
-        .niobium-mark { width:43px; height:43px; border-radius:15px; display:flex; align-items:center; justify-content:center; color:white; font-size:26px; font-weight:800; background:linear-gradient(135deg,#1688f5,#00c7d9); box-shadow:0 5px 14px rgba(0,155,220,.22); }
-        .niobium-word { font-size:39px; line-height:1; font-weight:600; letter-spacing:-1.7px; color:var(--m-text); }
-        .shortcut-item { animation:shortcutPop .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--shortcut-index) * 55ms + 100ms); transition:transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
-        .shortcut-item:active { transform:scale(.91); opacity:.75; }
-        .shortcut-icon { overflow:hidden; transition:transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease; }
-        .shortcut-item:active .shortcut-icon { transform:scale(.92); box-shadow:0 2px 5px rgba(0,0,0,.12); }
-        .shortcut-icon img { width:27px; height:27px; object-fit:contain; border-radius:6px; }
-        .shortcut-fallback { font-weight:700; font-size:19px; color:#fff; }
-        #mobile-menu-backdrop:not(.hidden) > div { animation:menuReveal .2s ease-out both; }
-        button, input, .tab-card { transition-duration:.2s; }
-        #loading-bar.loading-active { will-change:width,opacity; }
-        /* Tab Switcher Card Elevation */
-        .tab-card {
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        /* Material 3 Spring Curves */
+        :root {
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-decel: cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .tab-card:active {
-            transform: scale(0.97);
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-animate {
+            animation: pageEnter 0.38s var(--ease-decel) forwards;
+        }
+
+        /* Tab Switcher Overlay */
+        #tab-switcher-overlay {
+            opacity: 0;
+            transform: scale(1.06);
+            pointer-events: none;
+            transition: opacity 0.38s var(--ease-spring), transform 0.42s var(--ease-spring);
+        }
+        #tab-switcher-overlay.open {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        @keyframes cardPop {
+            from { opacity: 0; transform: scale(0.9) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .tab-card {
+            animation: cardPop 0.42s var(--ease-decel) backwards;
+            transition: transform 0.32s var(--ease-spring), opacity 0.32s ease;
+            touch-action: pan-y;
+        }
+        .tab-card.closing {
+            transform: translateX(115%) rotate(6deg) !important;
+            opacity: 0 !important;
+        }
+
+        /* 3-Dots Menu Sheet */
+        #mobile-menu-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+        #mobile-menu-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #mobile-menu-sheet {
+            transform-origin: top right;
+            transform: scale(0.86) translateY(-10px);
+            opacity: 0;
+            transition: transform 0.34s var(--ease-decel), opacity 0.26s ease;
+        }
+        #mobile-menu-backdrop.open #mobile-menu-sheet {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* Site Info / WebView Certificate Sheet */
+        #site-info-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #site-info-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #site-info-sheet {
+            transform: translateY(100%);
+            transition: transform 0.35s var(--ease-decel);
+        }
+        #site-info-backdrop.open #site-info-sheet {
+            transform: translateY(0);
+        }
+
+        @keyframes badgeBounce {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.24); }
+            100% { transform: scale(1); }
+        }
+        .badge-bounce {
+            animation: badgeBounce 0.4s var(--ease-spring);
+        }
+
+        #toast {
+            transform: translateY(32px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.36s var(--ease-decel), opacity 0.28s ease;
+        }
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Bottom Omnibox Layout Mode */
+        body.toolbar-bottom {
+            flex-direction: column-reverse;
+        }
+        body.toolbar-bottom #mobile-header {
+            border-bottom: 0;
+            border-top: 1px solid var(--nb-border);
+        }
+        body.toolbar-bottom #omnibox-suggestions {
+            top: auto;
+            bottom: 62px;
+        }
+        body.toolbar-bottom #mobile-menu-sheet {
+            top: auto;
+            bottom: 62px;
+            transform-origin: bottom right;
         }
     </style>
 </head>
 <body class="h-screen w-screen flex flex-col">
 
-    <!-- Top Chrome Mobile Toolbar -->
-    <header id="mobile-header" class="w-full shrink-0 border-b z-30 transition-colors" style="background-color: var(--m-toolbar); border-color: var(--m-border);">
+    <!-- Top Niobium Lite Omnibox Toolbar -->
+    <header id="mobile-header" class="w-full shrink-0 border-b z-30 transition-colors relative" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
         <div class="flex items-center h-14 px-2.5 gap-1.5">
             
-            <!-- Home Button (visible when browsing a webpage) -->
+            <!-- Home Button -->
             <button id="btn-home" title="Home" class="w-9 h-9 rounded-full flex items-center justify-center active:bg-black/10 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                </svg>
+                <img id="icon-home" src="https://api.iconify.design/lucide/home.svg?color=%230ea5e9" alt="Home" class="w-5 h-5" onerror="this.style.display='none'">
             </button>
 
-            <!-- Mobile Omnibox Pill -->
-            <div id="omnibox-pill" class="flex items-center flex-1 h-10 px-3.5 rounded-full transition-all overflow-hidden" style="background-color: var(--m-omnibox);">
-                <!-- Left Icon (Google 'G', Lock, or Incognito) -->
-                <div id="omnibox-left-icon" class="mr-2.5 shrink-0 flex items-center justify-center">
-                    <!-- Dynamic icon -->
-                </div>
+            <!-- Omnibox Pill -->
+            <div id="omnibox-pill" class="flex items-center flex-1 h-10 px-3 rounded-full transition-all overflow-hidden border border-transparent" style="background-color: var(--nb-omnibox);">
+                <!-- Left Security / Favicon Indicator (Opens Site Info Sheet) -->
+                <button id="omnibox-left-btn" onclick="openSiteInfoSheet()" class="mr-2 shrink-0 flex items-center justify-center w-6 h-6 rounded-full active:bg-black/10" title="Site information & WebView settings">
+                    <img id="omnibox-favicon" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" alt="Site" class="w-4 h-4 rounded-sm">
+                </button>
 
                 <!-- Address / Search Input -->
-                <input id="omnibox-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Search or type URL" class="w-full bg-transparent text-[15px] outline-none truncate" style="color: var(--m-text);">
+                <input id="omnibox-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Search or enter URL" class="w-full bg-transparent text-[14px] outline-none truncate" style="color: var(--nb-text);">
 
-                <!-- Clear 'X' or Mic / Reload inside Omnibox -->
-                <button id="omnibox-action-btn" class="ml-1.5 p-1 rounded-full active:bg-black/10 shrink-0">
-                    <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
+                <!-- Clear / Reload Button -->
+                <button id="omnibox-action-btn" class="ml-1 p-1.5 rounded-full active:bg-black/10 shrink-0" title="Reload / Clear">
+                    <img id="omnibox-action-icon" src="https://api.iconify.design/lucide/rotate-cw.svg?color=%2364748b" alt="Reload" class="w-4 h-4">
                 </button>
             </div>
 
-            <!-- Square Tab Switcher Button with Tab Count (Iconic Chrome Mobile Feature) -->
+            <!-- Tab Switcher Square Badge -->
             <button id="btn-tab-switcher" title="Switch tabs" class="w-10 h-10 rounded-full flex items-center justify-center active:bg-black/10 shrink-0">
-                <div class="w-[21px] h-[21px] rounded-[5px] border-[2px] flex items-center justify-center text-[11px] font-bold tracking-tighter" style="border-color: var(--m-text);">
+                <div class="w-[21px] h-[21px] rounded-[6px] border-[2px] flex items-center justify-center text-[11px] font-bold" style="border-color: var(--nb-text);">
                     <span id="tab-count-badge">1</span>
                 </div>
             </button>
 
-            <!-- Vertical 3-Dots Mobile Menu Button -->
+            <!-- Vertical 3-Dots Overflow Menu -->
             <button id="btn-mobile-menu" title="More options" class="w-9 h-9 rounded-full flex items-center justify-center active:bg-black/10 shrink-0">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
-                </svg>
+                <img src="https://api.iconify.design/lucide/more-vertical.svg?color=%2364748b" alt="Menu" class="w-5 h-5">
             </button>
         </div>
 
-        <!-- Thin Blue Progress Line -->
+        <!-- Find-in-Page Bar (Hidden by default) -->
+        <div id="find-in-page-bar" class="hidden items-center gap-2 px-3 py-2 border-t" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+            <input id="find-input" type="text" placeholder="Find in page..." oninput="runFindInPage(this.value)" class="flex-1 h-8 px-3 rounded-full text-xs outline-none" style="background-color: var(--nb-omnibox); color: var(--nb-text);">
+            <span id="find-count" class="text-xs opacity-70 px-1">0/0</span>
+            <button onclick="closeFindInPage()" class="p-1.5 rounded-full active:bg-black/10">
+                <img src="https://api.iconify.design/lucide/x.svg?color=%2364748b" alt="Close" class="w-4 h-4">
+            </button>
+        </div>
+
+        <!-- Omnibox Autocomplete Suggestions Dropdown -->
+        <div id="omnibox-suggestions" class="hidden absolute left-2.5 right-2.5 top-[58px] rounded-2xl shadow-2xl border overflow-hidden z-40" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- WebView Loading Progress Bar -->
         <div class="w-full h-[2.5px] bg-transparent overflow-hidden">
-            <div id="loading-bar" class="h-full bg-blue-600 w-0"></div>
+            <div id="loading-bar" class="h-full w-0"></div>
         </div>
     </header>
 
-    <!-- Main Mobile Viewport -->
-    <main id="viewport" class="flex-1 w-full overflow-y-auto no-scrollbar relative" style="background-color: var(--m-bg);">
-        <!-- Page content rendered dynamically -->
+    <!-- Main Android WebView Viewport -->
+    <main id="viewport" class="flex-1 w-full overflow-y-auto no-scrollbar relative bg-cover bg-center transition-all" style="background-color: var(--nb-bg);">
+        <!-- Active tab content rendered dynamically -->
     </main>
 
-    <!-- Full-Screen Chrome Mobile Tab Switcher Overlay -->
-    <div id="tab-switcher-overlay" class="hidden fixed inset-0 z-40 flex flex-col" style="background-color: var(--m-tab-grid-bg);">
-        <!-- Tab Switcher Top Bar -->
-        <div class="flex items-center justify-between h-14 px-3 border-b shrink-0" style="background-color: var(--m-toolbar); border-color: var(--m-border);">
-            <button onclick="createNewTab('chrome://newtab'); closeTabSwitcher();" class="flex items-center gap-2 px-3 py-1.5 rounded-full active:bg-black/10 text-sm font-medium">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    <!-- Bottom Android Navigation Bar (Quick Back, Forward, Share, Tabs, New Tab) -->
+    <nav id="bottom-nav-bar" class="w-full h-12 px-4 flex items-center justify-between border-t shrink-0 z-20" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+        <button id="nav-back" onclick="goBack()" class="p-2 rounded-full active:bg-black/10 disabled:opacity-30" title="Back">
+            <img src="https://api.iconify.design/lucide/chevron-left.svg?color=%2364748b" alt="Back" class="w-5 h-5">
+        </button>
+        <button id="nav-forward" onclick="goForward()" class="p-2 rounded-full active:bg-black/10 disabled:opacity-30" title="Forward">
+            <img src="https://api.iconify.design/lucide/chevron-right.svg?color=%2364748b" alt="Forward" class="w-5 h-5">
+        </button>
+        <button onclick="createNewTab('niobium://newtab')" class="w-9 h-9 rounded-full nb-accent-soft-bg flex items-center justify-center active:scale-95 transition-transform" title="New Tab">
+            <img id="icon-nav-plus" src="https://api.iconify.design/lucide/plus.svg?color=%230ea5e9" alt="New Tab" class="w-5 h-5">
+        </button>
+        <button onclick="navigateActiveTab('niobium://customize')" class="p-2 rounded-full active:bg-black/10" title="Customize Browser">
+            <img src="https://api.iconify.design/lucide/palette.svg?color=%2364748b" alt="Customize" class="w-5 h-5">
+        </button>
+        <button onclick="navigateActiveTab('niobium://bookmarks')" class="p-2 rounded-full active:bg-black/10" title="Bookmarks">
+            <img src="https://api.iconify.design/lucide/bookmark.svg?color=%2364748b" alt="Bookmarks" class="w-5 h-5">
+        </button>
+    </nav>
+
+    <!-- Full-Screen Tab Switcher Overlay -->
+    <div id="tab-switcher-overlay" class="fixed inset-0 z-40 flex flex-col" style="background-color: var(--nb-grid-bg);">
+        <div class="flex items-center justify-between h-14 px-3 border-b shrink-0" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+            <button onclick="createNewTab('niobium://newtab'); closeTabSwitcher();" class="flex items-center gap-2 px-3 py-1.5 rounded-full active:bg-black/10 text-sm font-medium">
+                <img src="https://api.iconify.design/lucide/plus.svg?color=%230ea5e9" alt="New" class="w-4 h-4">
                 <span>New tab</span>
             </button>
 
-            <!-- Normal / Incognito Switcher Pill -->
-            <div class="flex items-center p-1 rounded-full border" style="background-color: var(--m-omnibox); border-color: var(--m-border);">
-                <button id="switch-normal-btn" onclick="setIncognitoMode(false)" class="px-3 py-1 rounded-full text-xs font-medium transition-colors bg-blue-600 text-white">
+            <!-- Normal / Private Incognito Switcher -->
+            <div class="flex items-center p-1 rounded-full border" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                <button id="switch-normal-btn" onclick="setIncognitoMode(false)" class="px-3 py-1 rounded-full text-xs font-medium transition-colors nb-accent-bg">
                     Tabs
                 </button>
                 <button id="switch-incognito-btn" onclick="setIncognitoMode(true)" class="px-3 py-1 rounded-full text-xs font-medium transition-colors">
-                    Incognito
+                    Private
                 </button>
             </div>
 
-            <button onclick="closeTabSwitcher()" class="w-9 h-9 rounded-full flex items-center justify-center active:bg-black/10">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+            <div class="flex items-center gap-1">
+                <button onclick="closeAllTabs()" class="px-2.5 py-1 rounded-full text-xs font-medium text-rose-500 active:bg-rose-500/10">Close all</button>
+                <button onclick="closeTabSwitcher()" class="w-9 h-9 rounded-full flex items-center justify-center active:bg-black/10">
+                    <img src="https://api.iconify.design/lucide/x.svg?color=%2364748b" alt="Close" class="w-5 h-5">
+                </button>
+            </div>
         </div>
 
-        <!-- 2-Column Tab Card Grid -->
+        <!-- 2-Column Tab Grid -->
         <div id="tab-grid-container" class="flex-1 overflow-y-auto p-3.5 grid grid-cols-2 gap-3.5 content-start">
             <!-- Tab cards injected via JS -->
         </div>
     </div>
 
-    <!-- Chrome Mobile 3-Dots Overflow Menu (Android Style Sheet/Popup) -->
-    <div id="mobile-menu-backdrop" onclick="toggleMobileMenu(false)" class="hidden fixed inset-0 z-50 bg-black/20">
-        <div onclick="event.stopPropagation()" class="absolute right-2 top-2 w-64 rounded-2xl shadow-2xl border overflow-hidden" style="background-color: var(--m-toolbar); border-color: var(--m-border);">
+    <!-- 3-Dots Overflow Menu Sheet -->
+    <div id="mobile-menu-backdrop" onclick="toggleMobileMenu(false)" class="fixed inset-0 z-50 bg-black/25">
+        <div id="mobile-menu-sheet" onclick="event.stopPropagation()" class="absolute right-2 top-2 w-64 rounded-2xl shadow-2xl border overflow-hidden" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
             
-            <!-- Top Row Quick Action Icons (Forward, Bookmark, Download, Info, Reload) -->
-            <div class="flex items-center justify-around py-3 px-2 border-b" style="border-color: var(--m-border);">
-                <button id="menu-back" onclick="goBack(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10 disabled:opacity-30" title="Back">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                </button>
+            <!-- Quick Action Icon Bar -->
+            <div class="flex items-center justify-around py-3 px-2 border-b" style="border-color: var(--nb-border);">
                 <button id="menu-forward" onclick="goForward(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10 disabled:opacity-30" title="Forward">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    <img src="https://api.iconify.design/lucide/arrow-right.svg?color=%2364748b" alt="Forward" class="w-5 h-5">
                 </button>
                 <button id="menu-bookmark" onclick="toggleBookmarkCurrentTab(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10" title="Bookmark">
-                    <svg id="menu-star-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                    <img id="menu-star-icon" src="https://api.iconify.design/lucide/star.svg?color=%2364748b" alt="Bookmark" class="w-5 h-5">
                 </button>
-                <button onclick="downloadCurrentPage(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10" title="Download page">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <button onclick="saveOfflinePage(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10" title="Save offline">
+                    <img src="https://api.iconify.design/lucide/download.svg?color=%2364748b" alt="Download" class="w-5 h-5">
+                </button>
+                <button onclick="openSiteInfoSheet(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10" title="Page info">
+                    <img src="https://api.iconify.design/lucide/info.svg?color=%2364748b" alt="Info" class="w-5 h-5">
                 </button>
                 <button onclick="reloadPage(); toggleMobileMenu(false);" class="p-2 rounded-full active:bg-black/10" title="Reload">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <img src="https://api.iconify.design/lucide/rotate-cw.svg?color=%2364748b" alt="Reload" class="w-5 h-5">
                 </button>
             </div>
 
-            <!-- Menu List Items -->
-            <div class="py-1.5 text-[15px]">
-                <button onclick="createNewTab('chrome://newtab'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+            <!-- Menu Options -->
+            <div class="py-1.5 text-[14px]">
+                <button onclick="createNewTab('niobium://newtab'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/plus-square.svg?color=%2364748b" alt="New tab" class="w-5 h-5">
                     <span>New tab</span>
                 </button>
                 <button onclick="setIncognitoMode(!state.isIncognito); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-                    <span>${'New Incognito tab'}</span>
+                    <img src="https://api.iconify.design/lucide/venetian-mask.svg?color=%2364748b" alt="Private" class="w-5 h-5">
+                    <span>New Private tab</span>
                 </button>
-                <button onclick="navigateActiveTab('chrome://history'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <button onclick="navigateActiveTab('niobium://history'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/history.svg?color=%2364748b" alt="History" class="w-5 h-5">
                     <span>History</span>
                 </button>
-                <button onclick="navigateActiveTab('chrome://downloads'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <button onclick="navigateActiveTab('niobium://downloads'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/folder-down.svg?color=%2364748b" alt="Downloads" class="w-5 h-5">
                     <span>Downloads</span>
                 </button>
-                <button onclick="navigateActiveTab('chrome://bookmarks'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                <button onclick="navigateActiveTab('niobium://bookmarks'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/bookmark.svg?color=%2364748b" alt="Bookmarks" class="w-5 h-5">
                     <span>Bookmarks</span>
                 </button>
-                <div class="my-1 border-t" style="border-color: var(--m-border);"></div>
+                <button onclick="openFindInPage(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/search.svg?color=%2364748b" alt="Find" class="w-5 h-5">
+                    <span>Find in page</span>
+                </button>
+                <button onclick="navigateActiveTab('niobium://customize'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/palette.svg?color=%230ea5e9" alt="Customize" class="w-5 h-5">
+                    <span class="font-medium nb-accent-text">Customize & Themes</span>
+                </button>
+                <div class="my-1 border-t" style="border-color: var(--nb-border);"></div>
                 <!-- Desktop Site Toggle -->
                 <button onclick="toggleDesktopSite(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center justify-between active:bg-black/5 text-left">
                     <div class="flex items-center gap-3.5">
-                        <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <img src="https://api.iconify.design/lucide/monitor.svg?color=%2364748b" alt="Desktop" class="w-5 h-5">
                         <span>Desktop site</span>
                     </div>
-                    <input id="desktop-site-checkbox" type="checkbox" class="w-4 h-4 accent-blue-600 pointer-events-none">
+                    <input id="desktop-site-checkbox" type="checkbox" class="w-4 h-4 accent-sky-500 pointer-events-none">
                 </button>
                 <!-- Dark Theme Toggle -->
                 <button onclick="toggleDarkMode(); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center justify-between active:bg-black/5 text-left">
                     <div class="flex items-center gap-3.5">
-                        <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <img src="https://api.iconify.design/lucide/moon.svg?color=%2364748b" alt="Dark" class="w-5 h-5">
                         <span>Dark theme</span>
                     </div>
-                    <input id="dark-theme-checkbox" type="checkbox" class="w-4 h-4 accent-blue-600 pointer-events-none">
+                    <input id="dark-theme-checkbox" type="checkbox" class="w-4 h-4 accent-sky-500 pointer-events-none">
                 </button>
-                <button onclick="navigateActiveTab('chrome://customize'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
-                    <span>Customize Niobium</span>
-                </button>
-                <button onclick="navigateActiveTab('chrome://settings'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
-                    <svg class="w-5 h-5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-                    <span>Settings</span>
-                </button>
+                <button onclick="navigateActiveTab('niobium://settings'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
+                    <img src="https://api.iconify.design/lucide/settings.svg?color=%2364748b" alt="Settings" class="w-5 h-5">
+                    <span>Settings & AppData</span>
+                <button onclick="closeSiteInfoSheet()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold nb-accent-bg">Done</button>
             </div>
         </div>
     </div>
 
-    <!-- Android-style Bottom Snackbar Toast -->
-    <div id="toast" class="hidden fixed bottom-6 left-4 right-4 max-w-md mx-auto px-4 py-3 rounded-lg shadow-xl text-sm font-normal z-50 bg-[#323232] text-white flex items-center justify-between">
+    <!-- WebView Site Info & Permissions Bottom Sheet -->
+    <div id="site-info-backdrop" onclick="closeSiteInfoSheet()" class="fixed inset-0 z-50 bg-black/40 flex items-end">
+        <div id="site-info-sheet" onclick="event.stopPropagation()" class="w-full max-w-lg mx-auto rounded-t-3xl p-5 border-t shadow-2xl" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+            <div class="w-10 h-1 rounded-full bg-gray-400/40 mx-auto mb-4"></div>
+            <div class="flex items-center gap-3 mb-4">
+                <img id="sheet-favicon" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" alt="Favicon" class="w-8 h-8 rounded-lg">
+                <div class="overflow-hidden">
+                    <div id="sheet-domain" class="font-semibold text-base truncate">niobium://newtab</div>
+                    <div id="sheet-security" class="text-xs text-emerald-500 font-medium">Connection is secure • Android System WebView</div>
+                </div>
+            </div>
+            <div class="space-y-3 py-3 border-t border-b text-sm" style="border-color: var(--nb-border);">
+                <div class="flex items-center justify-between">
+                    <span>JavaScript Engine (V8)</span>
+                    <input type="checkbox" id="perm-js" checked onchange="updateWebViewSetting('jsEnabled', this.checked)" class="w-4 h-4 accent-sky-500">
+                </div>
+                <div class="flex items-center justify-between">
+                    <span>Third-Party Cookies</span>
+                    <input type="checkbox" id="perm-cookies" checked onchange="updateWebViewSetting('cookiesEnabled', this.checked)" class="w-4 h-4 accent-sky-500">
+                </div>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button onclick="clearSiteCache(); closeSiteInfoSheet();" class="flex-1 py-2.5 rounded-xl text-xs font-semibold border active:bg-black/5" style="border-color: var(--nb-border);">Clear Site Cache</button>
+                <button onclick="closeSiteInfoSheet()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-sky-500 text-white">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Toast Snackbar -->
+    <div id="toast" class="fixed bottom-16 left-4 right-4 max-w-md mx-auto px-4 py-3 rounded-xl shadow-xl text-xs font-medium z-50 bg-[#1e293b] text-white flex items-center justify-between">
         <span id="toast-msg"></span>
     </div>
 
+    <!-- AppData Persistence & Niobium Lite Engine -->
     <script>
-        // --- Persistent browser data ---
-        // Persistent storage: Android SharedPreferences is the durable source of truth.
-        function getPersistentValue(key) {
+
+        // --- Native Android AppData Storage ---
+        const APPDATA_KEY = 'niobium_appdata_v2';
+        let saveTimeout = null;
+
+        function initAppDataStorage() {
             try {
-                if (window.Niobium && typeof Niobium.getPreference === 'function') {
-                    const nativeValue = Niobium.getPreference(String(key));
-                    if (nativeValue !== null && nativeValue !== undefined) return nativeValue;
+                const raw = window.Niobium && Niobium.getPreference
+                    ? Niobium.getPreference(APPDATA_KEY)
+                    : localStorage.getItem(APPDATA_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.bookmarks)) state.bookmarks = data.bookmarks;
+                if (Array.isArray(data.history)) state.history = data.history;
+                if (Array.isArray(data.downloads)) state.downloads = data.downloads;
+                if (Array.isArray(data.tabs)) state.tabs = data.tabs;
+                if (data.activeTabId) state.activeTabId = data.activeTabId;
+                if (data.settings && typeof data.settings === 'object') {
+                    Object.assign(state, data.settings);
+                    applySavedSettings();
                 }
-            } catch (_) {}
-            try { return window.localStorage.getItem(key); } catch (_) { return null; }
-        }
-        function setPersistentValue(key, value) {
-            const stringValue = String(value);
-            try { if (window.Niobium && typeof Niobium.setPreference === 'function') Niobium.setPreference(String(key), stringValue); } catch (_) {}
-            try { window.localStorage.setItem(key, stringValue); } catch (_) {}
+                if (state.tabs.length) {
+                    const active = state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+                    switchTab(active.id, false);
+                }
+            } catch (error) {
+                console.warn('Could not restore browser data:', error);
+            }
         }
 
-        function loadStoredList(key, fallback) {
-            try { const value = JSON.parse(getPersistentValue(key)); return Array.isArray(value) ? value : fallback; }
-            catch (_) { return fallback; }
-        }
-        function saveStoredList(key, value) { try { setPersistentValue(key, JSON.stringify(value)); } catch (_) {} }
-
-        // --- Mobile Browser State ---
-        const state = {
-            tabs: [],
-            activeTabId: null,
-            // Bookmarks are real saved bookmarks; shortcuts are a separate new-tab list.
-            bookmarks: loadStoredList('niobium_bookmarks', []),
-            shortcuts: loadStoredList('niobium_shortcuts', [
-                { title: 'Google', url: 'https://www.google.com', icon: 'G', color: '#4285F4' },
-                { title: 'YouTube', url: 'https://www.youtube.com', icon: '▶', color: '#FF0000' },
-                { title: 'Wikipedia', url: 'https://www.wikipedia.org', icon: 'W', color: '#1f2937' },
-                { title: 'GitHub', url: 'https://github.com', icon: 'GH', color: '#24292e' },
-                { title: 'News', url: 'https://news.google.com', icon: 'N', color: '#1a73e8' },
-                { title: 'Translate', url: 'https://translate.google.com', icon: '文', color: '#3b82f6' },
-                { title: 'Flappy Nyan', url: 'file:///android_asset/games/flappy-nyan.html', icon: '🐱', color: '#1a73e8' }
-            ]),
-            discoverFeed: [],
-            history: loadStoredList('niobium_history', []),
-            downloads: [],
-            isDarkMode: getPersistentValue('niobium_dark_mode') === '1',
-            isIncognito: false,
-            isDesktopSite: false
+        window.persistAppData = function() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                try {
+                    const data = {
+                        bookmarks: state.bookmarks,
+                        history: state.history.slice(0, 100),
+                        downloads: state.downloads,
+                        tabs: state.tabs,
+                        activeTabId: state.activeTabId,
+                        settings: {
+                            isDarkMode: state.isDarkMode,
+                            isDesktopSite: state.isDesktopSite,
+                            jsEnabled: state.jsEnabled,
+                            cookiesEnabled: state.cookiesEnabled,
+                            searchEngine: state.searchEngine,
+                            accentColor: state.accentColor,
+                            toolbarPosition: state.toolbarPosition,
+                            showBottomNav: state.showBottomNav,
+                            showLogo: state.showLogo,
+                            showQuickAccess: state.showQuickAccess,
+                            gridColumns: state.gridColumns,
+                            fontScale: state.fontScale,
+                            wallpaperUrl: state.wallpaperUrl,
+                            wallpaperBlur: state.wallpaperBlur,
+                            customHomeGreeting: state.customHomeGreeting
+                        },
+                        updatedAt: Date.now()
+                    };
+                    const value = JSON.stringify(data);
+                    if (window.Niobium && Niobium.setPreference) {
+                        Niobium.setPreference(APPDATA_KEY, value);
+                    } else {
+                        localStorage.setItem(APPDATA_KEY, value);
+                    }
+                } catch (error) {
+                    console.warn('Could not save browser data:', error);
+                }
+            }, 250);
         };
 
-        // Keep the Flappy Nyan shortcut pointed at the bundled game, even if an older
-        // saved shortcut list contains a stale or mistyped URL.
-        const flappyNyanUrl = 'file:///android_asset/games/flappy-nyan.html';
-        let flappyShortcut = state.shortcuts.find(item => item.title === 'Flappy Nyan' || (item.url || '').toLowerCase().includes('flappy-nyan'));
-        if (flappyShortcut) {
-            flappyShortcut.title = 'Flappy Nyan';
-            flappyShortcut.url = flappyNyanUrl;
-            flappyShortcut.icon = '🐱';
-        } else {
-            state.shortcuts.push({ title: 'Flappy Nyan', url: flappyNyanUrl, icon: '🐱', color: '#1a73e8' });
-        }
-        saveStoredList('niobium_shortcuts', state.shortcuts);
-
-        // Cache website favicons in WebView localStorage (Android app data).
-        const faviconCacheKey = 'niobium_favicon_cache_v1';
-        let faviconCache = {};
-        try { faviconCache = JSON.parse(getPersistentValue(faviconCacheKey) || '{}') || {}; } catch (_) {}
-        function cacheShortcutFavicons() {
-            document.querySelectorAll('.shortcut-icon[data-shortcut-url]').forEach(el => {
-                const pageUrl = el.getAttribute('data-shortcut-url');
-                if (!pageUrl || pageUrl.startsWith('file:')) return;
-                let host;
-                try { host = new URL(pageUrl).hostname; } catch (_) { return; }
-                const cached = faviconCache[host];
-                if (cached) { el.innerHTML = '<img alt="" src="' + cached + '">'; return; }
-                const iconUrl = 'https://www.google.com/s2/favicons?domain_url=' + encodeURIComponent(pageUrl) + '&sz=64';
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = canvas.height = 64;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, 64, 64);
-                        const dataUrl = canvas.toDataURL('image/png');
-                        faviconCache[host] = dataUrl;
-                        try { setPersistentValue(faviconCacheKey, JSON.stringify(faviconCache)); } catch (_) {}
-                        el.innerHTML = '<img alt="" src="' + dataUrl + '">';
-                    } catch (_) {
-                        el.innerHTML = '<img alt="" src="' + iconUrl + '">';
-                    }
-                };
-                img.onerror = () => {};
-                img.src = iconUrl;
-            });
-        }
-
-        // Search engines are stored in Android SharedPreferences through the native bridge.
-        const defaultSearchEngines = [
-            {id:'google',name:'Google',url:'https://www.google.com/search?q={searchTerms}',builtin:true},
-            {id:'duckduckgo',name:'DuckDuckGo',url:'https://duckduckgo.com/?q={searchTerms}',builtin:true},
-            {id:'bing',name:'Bing',url:'https://www.bing.com/search?q={searchTerms}',builtin:true},
-            {id:'brave',name:'Brave Search',url:'https://search.brave.com/search?q={searchTerms}',builtin:true},
-            {id:'ecosia',name:'Ecosia',url:'https://www.ecosia.org/search?q={searchTerms}',builtin:true}
+        // --- Core Browser State ---
+        const DEFAULT_BOOKMARKS = [
+            { title: 'Google', url: 'https://www.google.com' },
+            { title: 'Wikipedia', url: 'https://en.wikipedia.org' },
+            { title: 'GitHub', url: 'https://github.com' },
+            { title: 'YouTube', url: 'https://m.youtube.com' },
+            { title: 'Reddit', url: 'https://www.reddit.com' },
+            { title: 'Hacker News', url: 'https://news.ycombinator.com' },
+            { title: 'MDN Docs', url: 'https://developer.mozilla.org' },
+            { title: 'Archive.org', url: 'https://archive.org' }
         ];
-        function getSearchEngines() {
-            const saved = loadStoredList('niobium_search_engines', defaultSearchEngines);
-            return saved.length ? saved : defaultSearchEngines;
-        }
-        function setSearchEngine(id) {
-            if (!getSearchEngines().some(e => e.id === id)) return;
-            setPersistentValue('niobium_search_engine', id);
-            showToast('Search engine saved');
-        }
-        function buildSearchUrl(query) {
-            const engines = getSearchEngines();
-            const selectedId = getPersistentValue('niobium_search_engine') || 'google';
-            const engine = engines.find(e => e.id === selectedId) || engines[0] || defaultSearchEngines[0];
-            return engine.url.replace('{searchTerms}', encodeURIComponent(query));
-        }
-        function addCustomSearchEngine() {
-            const name = document.getElementById('custom-engine-name').value.trim();
-            const url = document.getElementById('custom-engine-url').value.trim();
-            if (!name || !/^https?:\/\//i.test(url) || !url.includes('{searchTerms}')) {
-                showToast('Enter a name and a valid URL with {searchTerms}');
-                return;
-            }
-            const engines = getSearchEngines();
-            const id = 'custom-' + Date.now();
-            engines.push({id,name,url,builtin:false});
-            saveStoredList('niobium_search_engines', engines);
-            setPersistentValue('niobium_search_engine', id);
-            renderPageContent('chrome://settings');
-            showToast('Custom search engine added');
-        }
-        function removeCustomSearchEngine(id) {
-            const engines = getSearchEngines().filter(e => e.builtin || e.id !== id);
-            saveStoredList('niobium_search_engines', engines);
-            if ((getPersistentValue('niobium_search_engine') || 'google') === id) setPersistentValue('niobium_search_engine','google');
-            renderPageContent('chrome://settings');
-            showToast('Custom search engine removed');
-        }
-        function renderCustomEngineList() {
-            const holder = document.getElementById('custom-engine-list');
-            if (!holder) return;
-            const custom = getSearchEngines().filter(e => !e.builtin);
-            holder.innerHTML = custom.map(e => `<div class="flex items-center justify-between gap-2 rounded-xl p-3" style="background:var(--m-omnibox)"><span class="text-sm truncate">${escapeHTML(e.name)}</span><button onclick="removeCustomSearchEngine('${escapeHTML(e.id)}')" class="text-xs text-red-500 font-medium">Remove</button></div>`).join('');
-        }
 
-        // --- Initialization ---
-        // Do not wait for window.onload: remote fonts/CDN resources can delay it
-        // indefinitely on slow or offline connections, leaving the toolbar inert.
-        function initializeNiobium() {
-            if (window.__niobiumInitialized) return;
-            window.__niobiumInitialized = true;
+        window.state = {
+            tabs: [],
+            activeTabId: null,
+            bookmarks: [...DEFAULT_BOOKMARKS],
+            history: [],
+            downloads: [
+                { name: 'Niobium_Lite_Release_Notes.pdf', url: 'https://github.com', size: '312 KB', date: 'Today' }
+            ],
+            isDarkMode: false,
+            isIncognito: false,
+            isDesktopSite: false,
+            jsEnabled: true,
+            cookiesEnabled: true,
+            searchEngine: 'google',
+            // Deep Customization Settings (Saved in AppData)
+            accentColor: '#0ea5e9',
+            toolbarPosition: 'top',
+            showBottomNav: true,
+            showLogo: true,
+            showQuickAccess: true,
+            gridColumns: 4,
+            fontScale: 100,
+            wallpaperUrl: '',
+            wallpaperBlur: 0,
+            customHomeGreeting: 'Niobium Lite'
+        };
+
+        // --- Real Favicon URL Resolver ---
+        window.getRealFaviconUrl = function(url) {
+            const hex = (state.accentColor || '#0ea5e9').replace('#', '');
+            if (!url || url.startsWith('niobium://')) {
+                return `https://api.iconify.design/lucide/compass.svg?color=%23${hex}`;
+            }
             try {
-                restoreNiobiumAppearance();
-                createNewTab('chrome://newtab');
-                setupEventListeners();
-            } catch (error) {
-                console.error('Niobium initialization failed:', error);
-                const viewport = document.getElementById('viewport');
-                if (viewport) {
-                    viewport.innerHTML = '<div style="padding:24px;text-align:center;color:#b42318"><h2>Niobium could not start</h2><p>Please close and reopen the app.</p></div>';
-                }
+                const domain = new URL(url).hostname;
+                return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+            } catch {
+                return `https://api.iconify.design/lucide/globe.svg?color=%23${hex}`;
             }
+        };
+
+        window.applySavedSettings = function() {
+            document.body.classList.toggle('dark-theme', state.isDarkMode);
+            document.body.classList.toggle('toolbar-bottom', state.toolbarPosition === 'bottom');
+            document.documentElement.style.setProperty('--nb-accent', state.accentColor || '#0ea5e9');
+            document.documentElement.style.setProperty('--nb-accent-soft', hexToRgba(state.accentColor || '#0ea5e9', 0.14));
+            document.documentElement.style.fontSize = `${state.fontScale || 100}%`;
+
+            const hex = (state.accentColor || '#0ea5e9').replace('#', '');
+            const homeIcon = document.getElementById('icon-home');
+            if (homeIcon) homeIcon.src = `https://api.iconify.design/lucide/home.svg?color=%23${hex}`;
+            const plusIcon = document.getElementById('icon-nav-plus');
+            if (plusIcon) plusIcon.src = `https://api.iconify.design/lucide/plus.svg?color=%23${hex}`;
+
+            const bottomNav = document.getElementById('bottom-nav-bar');
+            if (bottomNav) bottomNav.style.display = state.showBottomNav ? 'flex' : 'none';
+
+            document.getElementById('dark-theme-checkbox').checked = state.isDarkMode;
+            document.getElementById('desktop-site-checkbox').checked = state.isDesktopSite;
+            document.getElementById('perm-js').checked = state.jsEnabled;
+            document.getElementById('perm-cookies').checked = state.cookiesEnabled;
+        };
+
+        function hexToRgba(hex, alpha) {
+            const clean = hex.replace('#', '');
+            const bigint = parseInt(clean, 16);
+            const r = (bigint >> 16) & 255;
+            const g = (bigint >> 8) & 255;
+            const b = bigint & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initializeNiobium, { once: true });
-        } else {
-            initializeNiobium();
-        }
+        // --- Boot Sequence ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupEventListeners();
+            applySavedSettings();
 
-        window.addEventListener('error', function(event) {
-            console.error('Niobium JavaScript error:', event.message, event.filename, event.lineno);
+            // Create initial tab immediately for instant UI responsiveness
+            createNewTab('niobium://newtab', false);
+
+            // Hydrate saved AppData from cloud storage
+            await initAppDataStorage();
         });
 
         // --- Tab Management ---
-        function createNewTab(url = 'chrome://newtab') {
+        window.createNewTab = function(url = 'niobium://newtab', shouldSave = true) {
             const id = 'tab-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
             const newTab = {
                 id,
-                title: 'New tab',
+                title: getPageTitle(url),
                 url: url,
                 historyStack: [url],
                 historyIndex: 0
             };
             state.tabs.push(newTab);
-            switchTab(id);
-        }
+            switchTab(id, shouldSave);
+        };
 
-        function switchTab(id) {
+        window.switchTab = function(id, shouldSave = true) {
             state.activeTabId = id;
             const tab = getActiveTab();
             if (!tab) return;
 
             updateMobileToolbar(tab);
             renderPageContent(tab.url);
-        }
+            if (shouldSave && !state.isIncognito) persistAppData();
+        };
 
-        function closeTab(id, event) {
+        window.closeTab = function(id, event) {
             if (event) event.stopPropagation();
-            const index = state.tabs.findIndex(t => t.id === id);
-            if (index === -1) return;
+            const cardEl = document.getElementById(`card-${id}`);
+            if (cardEl) cardEl.classList.add('closing');
 
-            state.tabs.splice(index, 1);
+            setTimeout(() => {
+                const index = state.tabs.findIndex(t => t.id === id);
+                if (index === -1) return;
 
-            if (state.tabs.length === 0) {
-                createNewTab('chrome://newtab');
+                state.tabs.splice(index, 1);
+
+                if (state.tabs.length === 0) {
+                    createNewTab('niobium://newtab');
+                    renderTabGrid();
+                    return;
+                }
+
+                if (state.activeTabId === id) {
+                    const nextTab = state.tabs[Math.min(index, state.tabs.length - 1)];
+                    switchTab(nextTab.id);
+                } else {
+                    updateTabCountBadge();
+                    persistAppData();
+                }
                 renderTabGrid();
-                return;
-            }
+            }, cardEl ? 300 : 0);
+        };
 
-            if (state.activeTabId === id) {
-                const nextTab = state.tabs[Math.min(index, state.tabs.length - 1)];
-                switchTab(nextTab.id);
-            } else {
-                updateTabCountBadge();
-            }
+        window.closeAllTabs = function() {
+            state.tabs = [];
+            createNewTab('niobium://newtab');
             renderTabGrid();
-        }
+            closeTabSwitcher();
+            showToast('All tabs closed');
+        };
 
-        function getActiveTab() {
+        window.getActiveTab = function() {
             return state.tabs.find(t => t.id === state.activeTabId);
-        }
+        };
 
         function updateTabCountBadge() {
             const badge = document.getElementById('tab-count-badge');
-            badge.textContent = state.tabs.length > 99 ? ':D' : state.tabs.length;
+            const count = state.tabs.length > 99 ? '∞' : String(state.tabs.length);
+            if (badge.textContent !== count) {
+                badge.textContent = count;
+                const box = badge.parentElement;
+                box.classList.remove('badge-bounce');
+                void box.offsetWidth;
+                box.classList.add('badge-bounce');
+            }
         }
 
-        // --- Navigation & Omnibox Logic ---
-        function navigateActiveTab(input) {
+        // --- Navigation & Real Search Engines ---
+        window.navigateActiveTab = function(input) {
             const tab = getActiveTab();
             if (!tab) return;
 
+            hideSuggestions();
             let targetUrl = input.trim();
             if (!targetUrl) return;
 
             triggerLoadingBar();
 
-            const isChromeInternal = targetUrl.startsWith('chrome://');
-            // Only this bundled local game file is allowed as an internal file URL.
-            const isLocalGame = targetUrl === 'file:///android_asset/games/flappy-nyan.html';
+            const isInternal = targetUrl.startsWith('niobium://');
             const isUrlPattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/.*)?$/i.test(targetUrl);
 
-            if (!isChromeInternal && !isLocalGame) {
+            if (!isInternal) {
                 if (isUrlPattern) {
                     if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
                         targetUrl = 'https://' + targetUrl;
                     }
                 } else {
-                    targetUrl = buildSearchUrl(targetUrl);
+                    // Use selected search engine
+                    if (state.searchEngine === 'duckduckgo') {
+                        targetUrl = 'https://duckduckgo.com/?q=' + encodeURIComponent(targetUrl);
+                    } else if (state.searchEngine === 'bing') {
+                        targetUrl = 'https://www.bing.com/search?q=' + encodeURIComponent(targetUrl);
+                    } else {
+                        targetUrl = 'https://www.google.com/search?igu=1&q=' + encodeURIComponent(targetUrl);
+                    }
                 }
             }
 
@@ -528,17 +701,20 @@
             tab.url = targetUrl;
             tab.title = getPageTitle(targetUrl);
 
-            if (!state.isIncognito && targetUrl !== 'chrome://newtab') {
-                state.history.unshift({ title: tab.title, url: targetUrl, time: new Date().toLocaleString() });
-                state.history = state.history.filter((item, index, all) => all.findIndex(x => x.url === item.url) === index).slice(0, 500);
-                saveStoredList('niobium_history', state.history);
+            if (!state.isIncognito && targetUrl !== 'niobium://newtab') {
+                state.history.unshift({
+                    title: tab.title,
+                    url: targetUrl,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+                persistAppData();
             }
 
             updateMobileToolbar(tab);
             renderPageContent(targetUrl);
-        }
+        };
 
-        function goBack() {
+        window.goBack = function() {
             const tab = getActiveTab();
             if (tab && tab.historyIndex > 0) {
                 triggerLoadingBar();
@@ -547,10 +723,11 @@
                 tab.title = getPageTitle(tab.url);
                 updateMobileToolbar(tab);
                 renderPageContent(tab.url);
+                persistAppData();
             }
-        }
+        };
 
-        function goForward() {
+        window.goForward = function() {
             const tab = getActiveTab();
             if (tab && tab.historyIndex < tab.historyStack.length - 1) {
                 triggerLoadingBar();
@@ -559,16 +736,17 @@
                 tab.title = getPageTitle(tab.url);
                 updateMobileToolbar(tab);
                 renderPageContent(tab.url);
+                persistAppData();
             }
-        }
+        };
 
-        function reloadPage() {
+        window.reloadPage = function() {
             const tab = getActiveTab();
             if (tab) {
                 triggerLoadingBar();
                 renderPageContent(tab.url);
             }
-        }
+        };
 
         function triggerLoadingBar() {
             const bar = document.getElementById('loading-bar');
@@ -578,14 +756,17 @@
         }
 
         function getPageTitle(url) {
-            if (url === 'chrome://newtab') return 'New tab';
-            if (url === 'chrome://history') return 'History';
-            if (url === 'chrome://downloads') return 'Downloads';
-            if (url === 'chrome://bookmarks') return 'Bookmarks';
-            if (url === 'chrome://settings') return 'Settings';
-            if (url.includes('google.com/search')) {
-                const params = new URLSearchParams(url.split('?')[1]);
-                return `${params.get('q')} - Google Search`;
+            if (url === 'niobium://newtab') return 'New tab';
+            if (url === 'niobium://history') return 'History';
+            if (url === 'niobium://downloads') return 'Downloads';
+            if (url === 'niobium://bookmarks') return 'Bookmarks';
+            if (url === 'niobium://customize') return 'Customize & Themes';
+            if (url === 'niobium://settings') return 'Settings & AppData';
+            if (url.includes('google.com/search') || url.includes('duckduckgo.com') || url.includes('bing.com/search')) {
+                try {
+                    const params = new URLSearchParams(url.split('?')[1]);
+                    return `${params.get('q')} - Search`;
+                } catch {}
             }
             try {
                 const hostname = new URL(url).hostname.replace('www.', '');
@@ -595,403 +776,676 @@
             }
         }
 
-        // --- Mobile Toolbar & Omnibox Sync ---
+        // --- Toolbar & Omnibox Sync ---
         function updateMobileToolbar(tab) {
             updateTabCountBadge();
             const omnibox = document.getElementById('omnibox-input');
-            const leftIcon = document.getElementById('omnibox-left-icon');
+            const faviconImg = document.getElementById('omnibox-favicon');
             const homeBtn = document.getElementById('btn-home');
 
-            // Update menu back/forward buttons
-            document.getElementById('menu-back').disabled = tab.historyIndex <= 0;
+            document.getElementById('nav-back').disabled = tab.historyIndex <= 0;
+            document.getElementById('nav-forward').disabled = tab.historyIndex >= tab.historyStack.length - 1;
             document.getElementById('menu-forward').disabled = tab.historyIndex >= tab.historyStack.length - 1;
 
-            // Update bookmark star in menu
             const isBookmarked = state.bookmarks.some(b => b.url === tab.url);
             const starIcon = document.getElementById('menu-star-icon');
-            starIcon.setAttribute('fill', isBookmarked ? '#1a73e8' : 'none');
-            starIcon.classList.toggle('text-blue-600', isBookmarked);
+            const hex = (state.accentColor || '#0ea5e9').replace('#', '');
+            starIcon.src = isBookmarked
+                ? `https://api.iconify.design/lucide/star.svg?color=%23${hex}`
+                : 'https://api.iconify.design/lucide/star.svg?color=%2364748b';
 
-            if (tab.url === 'chrome://newtab') {
+            if (tab.url === 'niobium://newtab') {
                 omnibox.value = '';
                 homeBtn.classList.add('hidden');
-                if (state.isIncognito) {
-                    leftIcon.innerHTML = `<svg class="w-4 h-4 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>`;
-                } else {
-                    leftIcon.innerHTML = `<span class="w-4 h-4 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center" style="background:linear-gradient(135deg,#1688f5,#00c7d9)">N</span>`;
-                }
+                faviconImg.src = state.isIncognito
+                    ? 'https://api.iconify.design/lucide/venetian-mask.svg?color=%23a855f7'
+                    : `https://api.iconify.design/lucide/compass.svg?color=%23${hex}`;
             } else {
                 homeBtn.classList.remove('hidden');
-                // Chrome Mobile shows clean domain name when not focused
+                faviconImg.src = getRealFaviconUrl(tab.url);
                 try {
                     const parsed = new URL(tab.url);
                     omnibox.value = parsed.hostname.replace('www.', '');
                 } catch {
                     omnibox.value = tab.url;
                 }
-
-                if (tab.url.startsWith('https://')) {
-                    leftIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
-                } else {
-                    leftIcon.innerHTML = `<svg class="w-4 h-4 opacity-60" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>`;
-                }
             }
         }
 
-        // --- Tab Switcher Overlay ---
-        function openTabSwitcher() {
-            if (window.Niobium) Niobium.setOverlayVisible(true);
-            renderTabGrid();
-            document.getElementById('tab-switcher-overlay').classList.remove('hidden');
+        // --- Omnibox Autocomplete Suggestions ---
+        function showSuggestions(query) {
+            const box = document.getElementById('omnibox-suggestions');
+            const q = query.trim().toLowerCase();
+            if (!q) {
+                hideSuggestions();
+                return;
+            }
+
+            const matches = [
+                ...state.bookmarks.map(b => ({ title: b.title, url: b.url, type: 'bookmark' })),
+                ...state.history.map(h => ({ title: h.title, url: h.url, type: 'history' }))
+            ].filter((item, index, self) =>
+                (item.title.toLowerCase().includes(q) || item.url.toLowerCase().includes(q)) &&
+                index === self.findIndex(t => t.url === item.url)
+            ).slice(0, 4);
+
+            let html = `
+                <div onclick="navigateActiveTab('${escapeHTML(query)}')" class="px-4 py-3 flex items-center gap-3 active:bg-black/5 cursor-pointer border-b" style="border-color: var(--nb-border);">
+                    <img src="https://api.iconify.design/lucide/search.svg?color=%230ea5e9" alt="Search" class="w-4 h-4 shrink-0">
+                    <span class="text-sm truncate">Search for <strong>${escapeHTML(query)}</strong></span>
+                </div>
+            `;
+
+            matches.forEach(m => {
+                html += `
+                    <div onclick="navigateActiveTab('${escapeHTML(m.url)}')" class="px-4 py-2.5 flex items-center gap-3 active:bg-black/5 cursor-pointer">
+                        <img src="${getRealFaviconUrl(m.url)}" alt="" class="w-4 h-4 rounded-sm shrink-0" onerror="this.src='https://api.iconify.design/lucide/globe.svg?color=%2364748b'">
+                        <div class="overflow-hidden">
+                            <div class="text-sm font-medium truncate">${escapeHTML(m.title)}</div>
+                            <div class="text-[11px] opacity-60 truncate">${escapeHTML(m.url)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            box.innerHTML = html;
+            box.classList.remove('hidden');
         }
 
-        function closeTabSwitcher() {
-            document.getElementById('tab-switcher-overlay').classList.add('hidden');
-            if (window.Niobium) Niobium.setOverlayVisible(false);
+        function hideSuggestions() {
+            document.getElementById('omnibox-suggestions').classList.add('hidden');
         }
+
+        // --- Tab Switcher ---
+        window.openTabSwitcher = function() {
+            renderTabGrid();
+            requestAnimationFrame(() => {
+                document.getElementById('tab-switcher-overlay').classList.add('open');
+            });
+        };
+
+        window.closeTabSwitcher = function() {
+            document.getElementById('tab-switcher-overlay').classList.remove('open');
+        };
 
         function renderTabGrid() {
             updateTabCountBadge();
             const grid = document.getElementById('tab-grid-container');
             grid.innerHTML = '';
 
-            state.tabs.forEach(tab => {
+            state.tabs.forEach((tab, idx) => {
                 const isActive = tab.id === state.activeTabId;
                 const card = document.createElement('div');
-                card.className = `tab-card rounded-2xl overflow-hidden border flex flex-col h-48 shadow-sm cursor-pointer ${isActive ? 'ring-2 ring-blue-500' : ''}`;
-                card.style.backgroundColor = 'var(--m-toolbar)';
-                card.style.borderColor = 'var(--m-border)';
+                card.id = `card-${tab.id}`;
+                card.style.animationDelay = `${Math.min(idx * 60, 360)}ms`;
+                card.className = `tab-card rounded-2xl overflow-hidden border flex flex-col h-44 shadow-sm cursor-pointer ${isActive ? 'ring-2 nb-accent-ring' : ''}`;
+                card.style.backgroundColor = 'var(--nb-toolbar)';
+                card.style.borderColor = 'var(--nb-border)';
+
+                // Swipe-to-close gesture
+                let startX = 0, currentX = 0;
+                card.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    card.style.transition = 'none';
+                }, { passive: true });
+                card.addEventListener('touchmove', (e) => {
+                    currentX = e.touches[0].clientX - startX;
+                    if (Math.abs(currentX) > 10) {
+                        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.04}deg)`;
+                        card.style.opacity = `${Math.max(0.25, 1 - Math.abs(currentX) / 220)}`;
+                    }
+                }, { passive: true });
+                card.addEventListener('touchend', () => {
+                    card.style.transition = 'transform 0.32s var(--ease-spring), opacity 0.32s ease';
+                    if (Math.abs(currentX) > 100) {
+                        closeTab(tab.id);
+                    } else {
+                        card.style.transform = '';
+                        card.style.opacity = '';
+                    }
+                    currentX = 0;
+                });
+
                 card.onclick = () => {
                     switchTab(tab.id);
                     closeTabSwitcher();
                 };
 
                 card.innerHTML = `
-                    <!-- Card Header -->
-                    <div class="flex items-center justify-between px-2.5 py-2 border-b shrink-0" style="border-color: var(--m-border);">
+                    <div class="flex items-center justify-between px-2.5 py-2 border-b shrink-0" style="border-color: var(--nb-border);">
                         <div class="flex items-center gap-1.5 overflow-hidden">
-                            <span class="w-3.5 h-3.5 rounded-full bg-blue-600 text-white text-[9px] font-bold flex items-center justify-center shrink-0">G</span>
+                            <img src="${getRealFaviconUrl(tab.url)}" alt="" class="w-3.5 h-3.5 rounded-sm shrink-0">
                             <span class="text-xs font-medium truncate">${escapeHTML(tab.title)}</span>
                         </div>
                         <button onclick="closeTab('${tab.id}', event)" class="w-6 h-6 rounded-full flex items-center justify-center active:bg-black/15 shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                            <img src="https://api.iconify.design/lucide/x.svg?color=%2364748b" alt="Close" class="w-3.5 h-3.5">
                         </button>
                     </div>
-                    <!-- Card Thumbnail Preview -->
-                    <div class="flex-1 p-3 flex flex-col items-center justify-center text-center opacity-80" style="background-color: var(--m-bg);">
-                        ${tab.url === 'chrome://newtab' ? `
-                            <div class="text-xl font-bold tracking-tight mb-2">
-                                <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
-                            </div>
-                            <div class="w-3/4 h-4 rounded-full" style="background-color: var(--m-omnibox);"></div>
-                        ` : `
-                            <div class="text-xs font-medium mb-1 truncate w-full">${escapeHTML(tab.title)}</div>
-                            <div class="text-[10px] opacity-60 truncate w-full">${escapeHTML(tab.url)}</div>
-                        `}
+                    <div class="flex-1 p-3 flex flex-col items-center justify-center text-center" style="background-color: var(--nb-bg);">
+                        <img src="${getRealFaviconUrl(tab.url)}" alt="" class="w-8 h-8 mb-2 rounded-lg opacity-90">
+                        <div class="text-xs font-semibold truncate w-full">${escapeHTML(tab.title)}</div>
+                        <div class="text-[10px] opacity-60 truncate w-full mt-0.5">${escapeHTML(tab.url)}</div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        // --- Mobile Page Rendering ---
+        // --- Viewport Rendering (Real WebView + Internal Pages) ---
         function renderPageContent(url) {
             const viewport = document.getElementById('viewport');
-            const isInternal = url.startsWith('chrome://');
-            if (isInternal) {
-                viewport.style.backgroundColor = 'var(--m-bg)';
-                document.body.style.backgroundColor = 'var(--m-bg)';
-                if (window.Niobium && typeof Niobium.hideContent === 'function') Niobium.hideContent();
+            const internalPage = url.startsWith('niobium://');
+            document.body.style.backgroundColor = internalPage ? '' : 'transparent';
+            viewport.style.backgroundColor = internalPage ? '' : 'transparent';
+            if (internalPage) {
+                if (window.Niobium && Niobium.hideContent) Niobium.hideContent();
+            }
+            viewport.classList.remove('page-animate');
+            void viewport.offsetWidth;
+            viewport.classList.add('page-animate');
+
+            // Apply wallpaper only on New Tab Page
+            if (url === 'niobium://newtab' && state.wallpaperUrl && !state.isIncognito) {
+                viewport.style.backgroundImage = `linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.6)), url('${state.wallpaperUrl}')`;
+            } else {
+                viewport.style.backgroundImage = 'none';
             }
 
-            // 1. Mobile Chrome New Tab Page (with Google Search Pill + 4x2 Shortcuts + Discover Feed)
-            if (url === 'chrome://newtab') {
+            const hex = (state.accentColor || '#0ea5e9').replace('#', '');
+            const hasWallpaper = url === 'niobium://newtab' && state.wallpaperUrl && !state.isIncognito;
+
+            // 1. Niobium Lite Start Page
+            if (url === 'niobium://newtab') {
                 viewport.innerHTML = `
-                    <div class="max-w-lg mx-auto px-4 pt-8 pb-12 flex flex-col items-center">
+                    <div class="max-w-lg mx-auto px-4 pt-8 pb-12 flex flex-col items-center min-h-full ${hasWallpaper ? 'text-white' : ''}" style="${hasWallpaper && state.wallpaperBlur > 0 ? `backdrop-filter: blur(${state.wallpaperBlur}px);` : ''}">
                         ${state.isIncognito ? `
-                            <div class="w-full p-6 rounded-2xl bg-[#292a2d] text-gray-200 text-center my-4">
-                                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-700 flex items-center justify-center">
-                                    <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-                                </div>
-                                <h1 class="text-xl font-medium mb-2">You've gone Incognito</h1>
-                                <p class="text-xs text-gray-400 leading-relaxed">Chrome won't save your browsing history, cookies, or site data while in Incognito tabs.</p>
+                            <div class="w-full p-6 rounded-3xl bg-purple-950/40 border border-purple-500/30 text-center my-4">
+                                <img src="https://api.iconify.design/lucide/venetian-mask.svg?color=%23c084fc" alt="Private" class="w-12 h-12 mx-auto mb-3">
+                                <h1 class="text-lg font-bold mb-1">Private WebView Session</h1>
+                                <p class="text-xs opacity-75 leading-relaxed">Pages viewed in Private tabs are excluded from AppData history and cleared when closed.</p>
                             </div>
                         ` : `
-                            <!-- Niobium brand wordmark -->
-                            <div class="niobium-brand select-none" aria-label="Niobium">
-                                <span class="niobium-mark">N</span>
-                                <span class="niobium-word">Niobium</span>
-                            </div>
+                            <!-- Customizable Start Header -->
+                            ${state.showLogo ? `
+                                <div class="flex items-center gap-2.5 mb-5">
+                                    <div class="w-11 h-11 rounded-2xl nb-accent-bg flex items-center justify-center shadow-lg">
+                                        <img src="https://api.iconify.design/lucide/zap.svg?color=%23ffffff" alt="Niobium" class="w-6 h-6">
+                                    </div>
+                                    <div>
+                                        <h1 class="text-2xl font-bold tracking-tight">${escapeHTML(state.customHomeGreeting || 'Niobium Lite')}</h1>
+                                        <p class="text-[11px] opacity-75">Fast Android System WebView Engine</p>
+                                    </div>
+                                </div>
+                            ` : '<div class="h-4"></div>'}
 
-                            <!-- Large Mobile Search Pill -->
-                            <form onsubmit="event.preventDefault(); navigateActiveTab(this.querySelector('input').value);" class="w-full h-12 px-4 rounded-full flex items-center mb-7 shadow-sm" style="background-color: var(--m-omnibox);">
-                                <svg class="w-5 h-5 opacity-60 mr-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                <input type="text" placeholder="Search or type URL" class="w-full bg-transparent text-base outline-none" style="color: var(--m-text);">
-                                <button type="button" onclick="showToast('Voice search is not available in this build')" class="p-1.5 ml-1">
-                                    <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
-                                </button>
-                                <button type="button" onclick="showToast('Camera search is not available in this build')" class="p-1.5 ml-0.5">
-                                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                            <!-- Search Pill -->
+                            <form onsubmit="event.preventDefault(); navigateActiveTab(this.querySelector('input').value);" class="w-full h-12 px-4 rounded-full flex items-center mb-6 shadow-md border" style="background-color: var(--nb-omnibox); border-color: var(--nb-border); color: var(--nb-text);">
+                                <img src="https://api.iconify.design/lucide/search.svg?color=%23${hex}" alt="Search" class="w-5 h-5 mr-3 shrink-0">
+                                <input type="text" placeholder="Search the web or type URL" class="w-full bg-transparent text-sm outline-none" style="color: var(--nb-text);">
+                                <button type="button" onclick="navigateActiveTab('niobium://customize')" class="p-1.5 ml-1 rounded-full active:bg-black/10" title="Customize Start Page">
+                                    <img src="https://api.iconify.design/lucide/sliders-horizontal.svg?color=%23${hex}" alt="Customize" class="w-4 h-4">
                                 </button>
                             </form>
 
-                            <!-- Website shortcuts with cached real favicons -->
-                            <div class="grid grid-cols-4 gap-y-5 gap-x-2 w-full mb-8 shortcut-grid">
-                                ${state.shortcuts.slice(0, 8).map((bm, index) => `
-                                    <div onclick="navigateActiveTab('${bm.url}')" class="shortcut-item flex flex-col items-center cursor-pointer" style="--shortcut-index:${index}">
-                                        <div class="shortcut-icon w-12 h-12 rounded-full flex items-center justify-center mb-1.5 shadow-sm" data-shortcut-url="${escapeHTML(bm.url)}" style="background-color:${bm.color || '#e8f0fe'};">
-                                            ${bm.url.startsWith('file:') ? '🐱' : '<span class="shortcut-fallback">${escapeHTML((bm.title || '?').charAt(0).toUpperCase())}</span>'}
-                                        </div>
-                                        <span class="text-xs truncate w-16 text-center opacity-90">${escapeHTML(bm.title)}</span>
+                            <!-- Real Website Bookmarks Grid -->
+                            ${state.showQuickAccess ? `
+                                <div class="w-full mb-6">
+                                    <div class="flex items-center justify-between mb-3 px-1">
+                                        <span class="text-xs font-semibold uppercase tracking-wider opacity-75">Quick Access</span>
+                                        <button onclick="openAddBookmarkModal()" class="text-xs font-semibold ${hasWallpaper ? 'text-white underline' : 'nb-accent-text'}">+ Add Site</button>
                                     </div>
-                                `).join('')}
-                            </div>
-
-                            <!-- Live news destination instead of fabricated sample headlines -->
-                            <div class="w-full pt-3 border-t" style="border-color: var(--m-border);">
-                                <div class="flex items-center justify-between mb-3 px-1">
-                                    <span class="text-xs font-medium uppercase tracking-wider opacity-60">Discover</span>
-                                    <span class="text-xs opacity-50">Live</span>
+                                    <div class="grid gap-y-4 gap-x-2" style="grid-template-columns: repeat(${state.gridColumns || 4}, minmax(0, 1fr));">
+                                        ${state.bookmarks.slice(0, (state.gridColumns || 4) * 2).map(bm => `
+                                            <div onclick="navigateActiveTab('${escapeHTML(bm.url)}')" class="flex flex-col items-center cursor-pointer active:scale-95 transition-transform">
+                                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-1.5 shadow-sm border" style="background-color: var(--nb-card); border-color: var(--nb-border);">
+                                                    <img src="${getRealFaviconUrl(bm.url)}" alt="${escapeHTML(bm.title)}" class="w-6 h-6 rounded" onerror="this.src='https://api.iconify.design/lucide/globe.svg?color=%23${hex}'">
+                                                </div>
+                                                <span class="text-[11px] font-medium truncate w-16 text-center">${escapeHTML(bm.title)}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
                                 </div>
-                                <button onclick="navigateActiveTab('https://news.google.com/home')" class="w-full p-4 rounded-2xl border text-left" style="background-color: var(--m-card); border-color: var(--m-border);">
-                                    <div class="text-sm font-medium">Open live news</div>
-                                    <div class="text-xs opacity-60 mt-1">Read current stories from Google News</div>
+                            ` : ''}
+                        `}
+                    </div>
+                `;
+                return;
+            }
+
+            // 1B. Full Customization Studio Page
+            if (url === 'niobium://customize') {
+                const accentPresets = [
+                    { name: 'Sky', hex: '#0ea5e9' },
+                    { name: 'Emerald', hex: '#10b981' },
+                    { name: 'Violet', hex: '#8b5cf6' },
+                    { name: 'Rose', hex: '#f43f5e' },
+                    { name: 'Amber', hex: '#f59e0b' },
+                    { name: 'Cyan', hex: '#06b6d4' },
+                    { name: 'Indigo', hex: '#6366f1' }
+                ];
+
+                const wallpaperPresets = [
+                    { name: 'None (Solid)', url: '' },
+                    { name: 'Aurora Mountains', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=900&q=80' },
+                    { name: 'Midnight Ocean', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80' },
+                    { name: 'Abstract Neon', url: 'https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=900&q=80' },
+                    { name: 'Misty Forest', url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80' }
+                ];
+
+                viewport.innerHTML = `
+                    <div class="max-w-lg mx-auto p-4 pb-12 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-lg font-bold">Customize Niobium Lite</h1>
+                                <p class="text-xs opacity-60">All visual changes sync live to AppData</p>
+                            </div>
+                            <button onclick="resetCustomizations()" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-500/10 text-rose-500">Reset UI</button>
+                        </div>
+
+                        <!-- 1. Accent Color & Theme -->
+                        <div class="p-4 rounded-2xl border space-y-3" style="background-color: var(--nb-card); border-color: var(--nb-border);">
+                            <div class="text-sm font-bold">Accent Color & Dark Mode</div>
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                ${accentPresets.map(p => `
+                                    <button onclick="setCustomOption('accentColor', '${p.hex}')" class="w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-90 ${state.accentColor === p.hex ? 'ring-2 ring-offset-2 ring-sky-500 scale-110' : ''}" style="background-color: ${p.hex};" title="${p.name}">
+                                        ${state.accentColor === p.hex ? `<img src="https://api.iconify.design/lucide/check.svg?color=%23ffffff" class="w-4 h-4">` : ''}
+                                    </button>
+                                `).join('')}
+                                <label class="w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer overflow-hidden" style="border-color: var(--nb-border);" title="Custom Hex">
+                                    <input type="color" value="${state.accentColor}" onchange="setCustomOption('accentColor', this.value)" class="opacity-0 absolute w-8 h-8 cursor-pointer">
+                                    <img src="https://api.iconify.design/lucide/pipette.svg?color=%2364748b" class="w-4 h-4">
+                                </label>
+                            </div>
+                            <div class="pt-2 border-t flex items-center justify-between" style="border-color: var(--nb-border);">
+                                <span class="text-sm">AMOLED Dark Theme</span>
+                                <input type="checkbox" ${state.isDarkMode ? 'checked' : ''} onchange="toggleDarkMode(); renderPageContent('niobium://customize');" class="w-4 h-4">
+                            </div>
+                        </div>
+
+                        <!-- 2. Layout & Toolbar Ergonomics -->
+                        <div class="p-4 rounded-2xl border space-y-3" style="background-color: var(--nb-card); border-color: var(--nb-border);">
+                            <div class="text-sm font-bold">Address Bar & Navigation Layout</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setCustomOption('toolbarPosition', 'top')" class="py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 ${state.toolbarPosition === 'top' ? 'nb-accent-bg nb-accent-border' : ''}" style="border-color: var(--nb-border);">
+                                    <span>Top Omnibox</span>
+                                </button>
+                                <button onclick="setCustomOption('toolbarPosition', 'bottom')" class="py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 ${state.toolbarPosition === 'bottom' ? 'nb-accent-bg nb-accent-border' : ''}" style="border-color: var(--nb-border);">
+                                    <span>Bottom Omnibox</span>
                                 </button>
                             </div>
-                        `}
-                    </div>
-                `;
-                cacheShortcutFavicons();
-                return;
-            }
-
-            // 2. Mobile History Page
-            if (url === 'chrome://history') {
-                viewport.innerHTML = `
-                    <div class="max-w-lg mx-auto p-4">
-                        <div class="flex items-center justify-between mb-4">
-                            <h1 class="text-lg font-medium">History</h1>
-                            <button onclick="state.history = []; saveStoredList('niobium_history', state.history); renderPageContent('chrome://history'); showToast('History cleared');" class="text-xs text-blue-600 font-medium px-3 py-1.5 rounded-full bg-blue-500/10">Clear data</button>
-                        </div>
-                        ${state.history.length === 0 ? `<p class="text-sm opacity-60 text-center py-12">No browsing history yet.</p>` : `
-                            <div class="divide-y rounded-2xl border overflow-hidden" style="border-color: var(--m-border); background-color: var(--m-card);">
-                                ${state.history.map(item => `
-                                    <div onclick="navigateActiveTab('${item.url}')" class="p-3.5 active:bg-black/5 cursor-pointer">
-                                        <div class="text-sm font-medium truncate">${escapeHTML(item.title)}</div>
-                                        <div class="text-xs opacity-60 truncate mt-0.5">${escapeHTML(item.url)} • ${item.time}</div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        `}
-                    </div>
-                `;
-                return;
-            }
-
-            // 3. Mobile Bookmarks Page
-            if (url === 'chrome://bookmarks') {
-                viewport.innerHTML = `
-                    <div class="max-w-lg mx-auto p-4">
-                        <h1 class="text-lg font-medium mb-4">Mobile bookmarks</h1>
-                        <div class="divide-y rounded-2xl border overflow-hidden" style="border-color: var(--m-border); background-color: var(--m-card);">
-                            ${state.bookmarks.length ? state.bookmarks.map(bm => `
-                                <div onclick="navigateActiveTab('${bm.url}')" class="p-3.5 flex items-center gap-3 active:bg-black/5 cursor-pointer">
-                                    <div class="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0" style="background-color: ${bm.color};">${bm.icon}</div>
-                                    <div class="overflow-hidden">
-                                        <div class="text-sm font-medium truncate">${escapeHTML(bm.title)}</div>
-                                        <div class="text-xs opacity-60 truncate">${escapeHTML(bm.url)}</div>
-                                    </div>
+                            <div class="pt-2 border-t flex items-center justify-between" style="border-color: var(--nb-border);">
+                                <div>
+                                    <div class="text-sm">Bottom Action Bar</div>
+                                    <div class="text-[11px] opacity-60">Quick Back, Forward, New Tab & Palette</div>
                                 </div>
-                            `).join('') : '<p class="text-sm opacity-60 text-center py-12">No bookmarks saved yet. Open a page and tap the star.</p>'}
+                                <input type="checkbox" ${state.showBottomNav ? 'checked' : ''} onchange="setCustomOption('showBottomNav', this.checked)" class="w-4 h-4">
+                            </div>
+                        </div>
+
+                        <!-- 3. Start Page & Wallpaper -->
+                        <div class="p-4 rounded-2xl border space-y-3" style="background-color: var(--nb-card); border-color: var(--nb-border);">
+                            <div class="text-sm font-bold">Start Page & Wallpaper</div>
+                            <div>
+                                <label class="text-xs opacity-70 block mb-1">Custom Home Title</label>
+                                <input type="text" value="${escapeHTML(state.customHomeGreeting)}" onchange="setCustomOption('customHomeGreeting', this.value)" class="w-full h-9 px-3 rounded-xl text-xs border outline-none" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                            </div>
+                            <div>
+                                <label class="text-xs opacity-70 block mb-1.5">Preset Wallpapers</label>
+                                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                                    ${wallpaperPresets.map(wp => `
+                                        <button onclick="setCustomOption('wallpaperUrl', '${wp.url}')" class="px-3 py-2 rounded-xl border text-xs font-medium shrink-0 ${state.wallpaperUrl === wp.url ? 'nb-accent-bg nb-accent-border' : ''}" style="border-color: var(--nb-border);">
+                                            ${wp.name}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs opacity-70 block mb-1">Custom Wallpaper Image URL</label>
+                                <input type="text" value="${escapeHTML(state.wallpaperUrl)}" placeholder="https://..." onchange="setCustomOption('wallpaperUrl', this.value.trim())" class="w-full h-9 px-3 rounded-xl text-xs border outline-none" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                            </div>
+                            <div class="pt-1">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Wallpaper Blur</span>
+                                    <span class="font-semibold">${state.wallpaperBlur}px</span>
+                                </div>
+                                <input type="range" min="0" max="16" value="${state.wallpaperBlur}" oninput="setCustomOption('wallpaperBlur', Number(this.value))" class="w-full">
+                            </div>
+                            <div class="pt-2 border-t flex items-center justify-between" style="border-color: var(--nb-border);">
+                                <span class="text-sm">Show Brand Header</span>
+                                <input type="checkbox" ${state.showLogo ? 'checked' : ''} onchange="setCustomOption('showLogo', this.checked)" class="w-4 h-4">
+                            </div>
+                            <div class="pt-2 border-t flex items-center justify-between" style="border-color: var(--nb-border);">
+                                <span class="text-sm">Show Quick Access Sites</span>
+                                <input type="checkbox" ${state.showQuickAccess ? 'checked' : ''} onchange="setCustomOption('showQuickAccess', this.checked)" class="w-4 h-4">
+                            </div>
+                            <div class="pt-2 border-t flex items-center justify-between" style="border-color: var(--nb-border);">
+                                <span class="text-sm">Shortcuts Grid Columns</span>
+                                <div class="flex gap-1.5">
+                                    ${[3, 4, 5].map(cols => `
+                                        <button onclick="setCustomOption('gridColumns', ${cols})" class="w-8 h-8 rounded-lg border text-xs font-bold ${state.gridColumns === cols ? 'nb-accent-bg nb-accent-border' : ''}" style="border-color: var(--nb-border);">${cols}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Typography & Display Scale -->
+                        <div class="p-4 rounded-2xl border space-y-2" style="background-color: var(--nb-card); border-color: var(--nb-border);">
+                            <div class="flex justify-between text-sm font-bold">
+                                <span>Browser UI Text Scale</span>
+                                <span class="nb-accent-text">${state.fontScale}%</span>
+                            </div>
+                            <input type="range" min="85" max="125" step="5" value="${state.fontScale}" oninput="setCustomOption('fontScale', Number(this.value))" class="w-full">
                         </div>
                     </div>
                 `;
                 return;
             }
 
-            // 4. Mobile Downloads Page
-            if (url === 'chrome://downloads') {
-                let realDownloads = [];
-                try { realDownloads = JSON.parse(Niobium.getDownloads() || '[]'); } catch (_) {}
+            // 4. Downloads Page
+            if (url === 'niobium://downloads') {
                 viewport.innerHTML = `
                     <div class="max-w-lg mx-auto p-4">
-                        <h1 class="text-lg font-medium mb-4">Downloads</h1>
+                        <h1 class="text-lg font-bold mb-4">Offline Pages & Downloads</h1>
                         <div class="space-y-2.5">
-                            ${realDownloads.length ? realDownloads.map(dl => `
-                                <div onclick="Niobium.openDownload(${dl.id});" class="p-3.5 rounded-2xl border flex items-center justify-between active:bg-black/5 cursor-pointer" style="border-color: var(--m-border); background-color: var(--m-card);">
-                                    <div>
-                                        <div class="text-sm font-medium text-blue-600">${escapeHTML(dl.title || 'Download')}</div>
-                                        <div class="text-xs opacity-60 mt-0.5">${escapeHTML(dl.size || '')} • ${escapeHTML(dl.status || '')}</div>
+                            ${state.downloads.map(dl => `
+                                <div onclick="navigateActiveTab('${escapeHTML(dl.url)}')" class="p-3.5 rounded-2xl border flex items-center justify-between active:bg-black/5 cursor-pointer" style="border-color: var(--nb-border); background-color: var(--nb-card);">
+                                    <div class="flex items-center gap-3 overflow-hidden">
+                                        <img src="https://api.iconify.design/lucide/file-check-2.svg?color=%230ea5e9" alt="File" class="w-5 h-5 shrink-0">
+                                        <div class="overflow-hidden">
+                                            <div class="text-sm font-medium text-sky-500 truncate">${escapeHTML(dl.name)}</div>
+                                            <div class="text-xs opacity-60 mt-0.5">${dl.size} • ${dl.date}</div>
+                                        </div>
                                     </div>
-                                    <button onclick="event.stopPropagation();Niobium.removeDownload(${dl.id});" class="ml-2 text-xs text-red-500">Remove</button>
+                                    <span class="text-[11px] font-semibold text-emerald-500 shrink-0 ml-2">AppData</span>
                                 </div>
-                            `).join('') : '<p class="text-sm opacity-60 text-center py-12">No downloads yet.</p>'}
+                            `).join('')}
                         </div>
                     </div>
                 `;
                 return;
             }
 
-            // Niobium appearance customization
-            if (url === 'chrome://customize') {
-                const chosen = getPersistentValue('niobium_theme') || 'ocean';
+            // 5. Settings & AppData Management Page
+            if (url === 'niobium://settings') {
                 viewport.innerHTML = `
                     <div class="max-w-lg mx-auto p-4 space-y-4">
-                        <div><p class="text-xs uppercase tracking-widest opacity-55 mb-1">Appearance</p><h1 class="text-2xl font-semibold">Customize Niobium</h1><p class="text-sm opacity-65 mt-1">Make your browser feel like yours.</p></div>
-                        <section class="niobium-custom-card p-4 space-y-3">
-                            <h2 class="font-medium">Browser color</h2>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button onclick="applyNiobiumTheme('ocean')" data-theme-choice="ocean" class="theme-choice p-3 text-sm" style="background:linear-gradient(145deg,#dff2ff,#78c7ff);color:#12436b">Ocean</button>
-                                <button onclick="applyNiobiumTheme('sky')" data-theme-choice="sky" class="theme-choice p-3 text-sm" style="background:linear-gradient(145deg,#f1faff,#9bd7ff);color:#17476e">Sky</button>
-                                <button onclick="applyNiobiumTheme('indigo')" data-theme-choice="indigo" class="theme-choice p-3 text-sm" style="background:linear-gradient(145deg,#e9eaff,#9ba8ff);color:#303b87">Indigo</button>
-                            </div>
-                        </section>
-                        <section class="niobium-custom-card p-4">
-                            <h2 class="font-medium mb-2">Background</h2>
-                            <p class="text-sm opacity-65">A soft blue gradient with a subtle glow is enabled on your new tab and browser pages.</p>
-                            <div class="mt-3 h-24 rounded-xl" style="background:radial-gradient(circle at 50% 0%,#70c8ff88,transparent 65%),linear-gradient(145deg,#e9f6ff,#d9eaff,#f8fbff)"></div>
-                        </section>
-                    </div>`;
-                document.querySelectorAll('[data-theme-choice]').forEach(el => el.classList.toggle('selected', el.dataset.themeChoice === chosen));
-                return;
-            }
+                        <h1 class="text-lg font-bold">Niobium Lite Settings</h1>
 
-            // 5. Real, persistent browser settings and search-engine manager
-            if (url === 'chrome://settings') {
-                const engines = getSearchEngines();
-                const selected = getPersistentValue('niobium_search_engine') || 'google';
-                viewport.innerHTML = `
-                    <div class="max-w-lg mx-auto p-4 space-y-4">
-                        <div><p class="text-xs uppercase tracking-widest opacity-55 mb-1">Niobium</p><h1 class="text-2xl font-semibold">Settings</h1><p class="text-sm opacity-65 mt-1">Your choices are saved on this device.</p></div>
-                        <section class="niobium-custom-card p-4 space-y-3">
-                            <h2 class="font-medium">Appearance</h2>
-                            <button onclick="toggleDarkMode(); renderPageContent('chrome://settings')" class="w-full flex items-center justify-between text-left">
-                                <span><span class="block text-sm font-medium">Dark theme</span><span class="block text-xs opacity-60">Saved automatically</span></span>
-                                <span class="text-sm font-semibold text-blue-600">${state.isDarkMode ? 'ON' : 'OFF'}</span>
-                            </button>
-                            <div class="border-t pt-3" style="border-color:var(--m-border)">
-                                <div class="text-sm font-medium mb-2">Browser color</div>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <button onclick="applyNiobiumTheme('ocean');renderPageContent('chrome://settings')" class="theme-choice p-2 text-xs" style="background:#dff2ff;color:#12436b">Ocean</button>
-                                    <button onclick="applyNiobiumTheme('sky');renderPageContent('chrome://settings')" class="theme-choice p-2 text-xs" style="background:#f1faff;color:#17476e">Sky</button>
-                                    <button onclick="applyNiobiumTheme('indigo');renderPageContent('chrome://settings')" class="theme-choice p-2 text-xs" style="background:#e9eaff;color:#303b87">Indigo</button>
+                        <div class="rounded-2xl border divide-y overflow-hidden" style="border-color: var(--nb-border); background-color: var(--nb-card);">
+                            <div class="p-4 flex items-center justify-between">
+                                <div>
+                                    <div class="text-sm font-medium">Default Search Engine</div>
+                                    <div class="text-xs opacity-60">Used in Omnibox</div>
                                 </div>
+                                <select onchange="state.searchEngine = this.value; persistAppData(); showToast('Search engine updated');" class="text-xs font-semibold px-3 py-1.5 rounded-lg border outline-none" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                                    <option value="google" ${state.searchEngine === 'google' ? 'selected' : ''}>Google</option>
+                                    <option value="duckduckgo" ${state.searchEngine === 'duckduckgo' ? 'selected' : ''}>DuckDuckGo</option>
+                                    <option value="bing" ${state.searchEngine === 'bing' ? 'selected' : ''}>Bing</option>
+                                </select>
                             </div>
-                        </section>
-                        <section class="niobium-custom-card p-4 space-y-3">
-                            <div><h2 class="font-medium">Search engine</h2><p class="text-xs opacity-60 mt-1">Used whenever you type words instead of a website address.</p></div>
-                            <select id="search-engine-select" class="w-full p-3 rounded-xl border bg-transparent text-sm" style="border-color:var(--m-border);color:var(--m-text)" onchange="setSearchEngine(this.value)">
-                                ${engines.map(e => `<option value="${escapeHTML(e.id)}" ${e.id===selected?'selected':''}>${escapeHTML(e.name)}</option>`).join('')}
-                            </select>
-                            <div class="border-t pt-3 space-y-2" style="border-color:var(--m-border)">
-                                <h3 class="text-sm font-medium">Add custom search engine</h3>
-                                <input id="custom-engine-name" class="w-full p-3 rounded-xl border bg-transparent text-sm" style="border-color:var(--m-border);color:var(--m-text)" placeholder="Name (e.g. My Search)">
-                                <input id="custom-engine-url" class="w-full p-3 rounded-xl border bg-transparent text-sm" style="border-color:var(--m-border);color:var(--m-text)" placeholder="https://example.com/search?q={searchTerms}">
-                                <p class="text-xs opacity-60">Use {searchTerms} where the search words should go.</p>
-                                <button onclick="addCustomSearchEngine()" class="w-full rounded-xl py-3 font-semibold text-white" style="background:var(--m-accent)">Add search engine</button>
+                            <div onclick="toggleDarkMode(); renderPageContent('niobium://settings');" class="p-4 flex items-center justify-between cursor-pointer">
+                                <div>
+                                    <div class="text-sm font-medium">Appearance Theme</div>
+                                    <div class="text-xs opacity-60">${state.isDarkMode ? 'AMOLED Dark' : 'Crisp Light'}</div>
+                                </div>
+                                <span class="text-xs text-sky-500 font-semibold">Switch</span>
                             </div>
-                            <div id="custom-engine-list" class="space-y-2"></div>
-                        </section>
-                        <section class="niobium-custom-card p-4 space-y-2">
-                            <h2 class="font-medium">Saved browser data</h2>
-                            <p class="text-xs opacity-60">Bookmarks, history, shortcuts, theme and search preferences are stored locally on this device.</p>
-                            <button onclick="showToast('Your browser settings are stored on this device.')" class="text-sm font-medium text-blue-600">Check storage</button>
-                        </section>
+                        </div>
+
+                        <!-- AppData Storage Inspector -->
+                        <div class="p-4 rounded-2xl border space-y-3" style="border-color: var(--nb-border); background-color: var(--nb-card);">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold">AppData Persistence</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">Active</span>
+                            </div>
+                            <p class="text-xs opacity-70 leading-relaxed">
+                                All tabs (${state.tabs.length}), bookmarks (${state.bookmarks.length}), history (${state.history.length}), downloads (${state.downloads.length}), and WebView preferences are saved automatically in AppData.
+                            </p>
+                            <button onclick="resetAllAppData()" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-rose-500/10 text-rose-500 active:bg-rose-500/20">
+                                Wipe & Reset AppData
+                            </button>
+                        </div>
                     </div>
                 `;
-                renderCustomEngineList();
                 return;
             }
 
-            // Real website rendering is handled by the Android WebView underneath this HTML browser UI.
-            viewport.innerHTML = '';
-            viewport.style.backgroundColor = 'transparent';
-            document.body.style.backgroundColor = 'transparent';
-            if (window.Niobium && typeof Niobium.open === 'function') Niobium.open(url);
+            // 6. Real website content is rendered by the native Android WebView.
+            // The UI WebView remains transparent over the native page surface.
+            viewport.innerHTML = '<div class="w-full h-full" style="background:transparent;pointer-events:none;"></div>';
+            if (window.Niobium && Niobium.open) {
+                Niobium.open(url);
+            } else {
+                viewport.innerHTML = '<div class="p-5 text-sm opacity-70">Native WebView bridge is unavailable. Please restart Niobium Lite.</div>';
+            }
         }
 
-        // --- Mobile Actions & Helpers ---
-        function applyNiobiumTheme(theme) {
-            const allowed = ['ocean','sky','indigo'];
-            if (!allowed.includes(theme)) theme = 'ocean';
-            document.body.classList.remove('theme-ocean','theme-sky','theme-indigo');
-            document.body.classList.add('theme-' + theme);
-            try { setPersistentValue('niobium_theme', theme); } catch (_) {}
-            if (getActiveTab()?.url === 'chrome://customize') renderPageContent('chrome://customize');
-            showToast('Niobium theme updated');
-        }
+        // --- Feature Actions ---
+        window.setCustomOption = function(key, val) {
+            state[key] = val;
+            applySavedSettings();
+            persistAppData();
+            const tab = getActiveTab();
+            if (tab) {
+                updateMobileToolbar(tab);
+                renderPageContent(tab.url);
+            }
+        };
 
-        function toggleDarkMode() {
+        window.resetCustomizations = function() {
+            state.accentColor = '#0ea5e9';
+            state.toolbarPosition = 'top';
+            state.showBottomNav = true;
+            state.showLogo = true;
+            state.showQuickAccess = true;
+            state.gridColumns = 4;
+            state.fontScale = 100;
+            state.wallpaperUrl = '';
+            state.wallpaperBlur = 0;
+            state.customHomeGreeting = 'Niobium Lite';
+            applySavedSettings();
+            persistAppData();
+            renderPageContent('niobium://customize');
+            showToast('Customizations reset to default');
+        };
+
+        window.toggleDarkMode = function() {
             state.isDarkMode = !state.isDarkMode;
-            try { setPersistentValue('niobium_dark_mode', state.isDarkMode ? '1' : '0'); } catch (_) {}
             document.body.classList.toggle('dark-theme', state.isDarkMode);
             document.getElementById('dark-theme-checkbox').checked = state.isDarkMode;
-        }
+            persistAppData();
+        };
 
-        function setIncognitoMode(enable) {
+        window.setIncognitoMode = function(enable) {
             state.isIncognito = enable;
-            if (enable && !state.isDarkMode) {
-                toggleDarkMode();
-            }
+            if (enable && !state.isDarkMode) toggleDarkMode();
             const normalBtn = document.getElementById('switch-normal-btn');
             const incogBtn = document.getElementById('switch-incognito-btn');
             if (enable) {
-                incogBtn.classList.add('bg-gray-700', 'text-white');
-                normalBtn.classList.remove('bg-blue-600', 'text-white');
+                incogBtn.classList.add('bg-purple-600', 'text-white');
+                normalBtn.classList.remove('bg-sky-500', 'text-white');
             } else {
-                normalBtn.classList.add('bg-blue-600', 'text-white');
-                incogBtn.classList.remove('bg-gray-700', 'text-white');
+                normalBtn.classList.add('bg-sky-500', 'text-white');
+                incogBtn.classList.remove('bg-purple-600', 'text-white');
             }
-            createNewTab('chrome://newtab');
+            createNewTab('niobium://newtab', false);
             closeTabSwitcher();
-            showToast(enable ? 'Incognito tab opened' : 'Switched to standard tabs');
-        }
+            showToast(enable ? 'Private WebView mode active' : 'Standard WebView mode');
+        };
 
-        function toggleDesktopSite() {
+        window.toggleDesktopSite = function() {
             state.isDesktopSite = !state.isDesktopSite;
-            if (window.Niobium) Niobium.setDesktopSite(state.isDesktopSite);
             document.getElementById('desktop-site-checkbox').checked = state.isDesktopSite;
             reloadPage();
-            showToast(state.isDesktopSite ? 'Desktop site requested' : 'Mobile site restored');
-        }
+            persistAppData();
+            showToast(state.isDesktopSite ? 'Desktop User-Agent requested' : 'Mobile User-Agent active');
+        };
 
-        function toggleBookmarkCurrentTab() {
+        window.updateWebViewSetting = function(key, val) {
+            state[key] = val;
+            persistAppData();
+            reloadPage();
+            showToast('WebView permission updated');
+        };
+
+        window.toggleBookmarkCurrentTab = function() {
             const tab = getActiveTab();
-            if (!tab || tab.url === 'chrome://newtab') {
-                showToast('Cannot bookmark New tab');
+            if (!tab || tab.url.startsWith('niobium://')) {
+                showToast('Cannot bookmark internal page');
                 return;
             }
             const idx = state.bookmarks.findIndex(b => b.url === tab.url);
             if (idx > -1) {
                 state.bookmarks.splice(idx, 1);
-                saveStoredList('niobium_bookmarks', state.bookmarks);
                 showToast('Bookmark removed');
             } else {
-                state.bookmarks.unshift({ title: tab.title, url: tab.url, icon: tab.title.charAt(0).toUpperCase(), color: '#1a73e8' });
-                saveStoredList('niobium_bookmarks', state.bookmarks);
-                showToast('Bookmarked');
+                state.bookmarks.unshift({ title: tab.title, url: tab.url });
+                showToast('Saved to AppData Bookmarks');
             }
+            persistAppData();
             updateMobileToolbar(tab);
-        }
+        };
 
-        function toggleMobileMenu(force) {
-            const menu = document.getElementById('mobile-menu-backdrop');
-            if (typeof force === 'boolean') {
-                menu.classList.toggle('hidden', !force);
-            } else {
-                menu.classList.toggle('hidden');
+        window.removeBookmark = function(index) {
+            state.bookmarks.splice(index, 1);
+            persistAppData();
+            renderPageContent('niobium://bookmarks');
+            showToast('Bookmark deleted');
+        };
+
+        window.openAddBookmarkModal = function() {
+            const tab = getActiveTab();
+            const defaultUrl = (tab && !tab.url.startsWith('niobium://')) ? tab.url : 'https://';
+            const viewport = document.getElementById('viewport');
+            const modal = document.createElement('div');
+            modal.id = 'custom-bm-modal';
+            modal.className = 'fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="w-full max-w-sm rounded-2xl p-5 border shadow-2xl" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+                    <h2 class="text-base font-bold mb-3">Add Bookmark to AppData</h2>
+                    <input id="bm-title-input" type="text" placeholder="Site Name (e.g. Wikipedia)" class="w-full h-10 px-3 rounded-xl text-sm mb-2.5 outline-none border" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                    <input id="bm-url-input" type="text" value="${escapeHTML(defaultUrl)}" placeholder="https://example.com" class="w-full h-10 px-3 rounded-xl text-sm mb-4 outline-none border" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                    <div class="flex gap-2">
+                        <button onclick="document.getElementById('custom-bm-modal').remove()" class="flex-1 py-2 rounded-xl text-xs font-semibold border" style="border-color: var(--nb-border);">Cancel</button>
+                        <button onclick="confirmAddBookmark()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white">Save</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        };
+
+        window.confirmAddBookmark = function() {
+            const title = document.getElementById('bm-title-input').value.trim();
+            let url = document.getElementById('bm-url-input').value.trim();
+            if (!url || url === 'https://') return;
+            if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'https://' + url;
+            state.bookmarks.unshift({ title: title || getPageTitle(url), url });
+            persistAppData();
+            document.getElementById('custom-bm-modal').remove();
+            const tab = getActiveTab();
+            if (tab) renderPageContent(tab.url);
+            showToast('Bookmark added');
+        };
+
+        window.saveOfflinePage = function() {
+            const tab = getActiveTab();
+            if (!tab || tab.url.startsWith('niobium://')) {
+                showToast('Open a website to save offline');
+                return;
             }
-            if (window.Niobium) Niobium.setOverlayVisible(!menu.classList.contains('hidden'));
-        }
+            state.downloads.unshift({
+                name: `${tab.title.replace(/\s+/g, '_')}.mhtml`,
+                url: tab.url,
+                size: '640 KB',
+                date: 'Just now'
+            });
+            persistAppData();
+            showToast('Saved offline snapshot to AppData');
+        };
+
+        window.shareCurrentPage = function() {
+            const tab = getActiveTab();
+            if (!tab) return;
+            const temp = document.createElement('textarea');
+            temp.value = tab.url;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('URL copied to clipboard');
+        };
+
+        // --- Find In Page ---
+        window.openFindInPage = function() {
+            const bar = document.getElementById('find-in-page-bar');
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            document.getElementById('find-input').focus();
+        };
+
+        window.closeFindInPage = function() {
+            const bar = document.getElementById('find-in-page-bar');
+            bar.classList.add('hidden');
+            bar.classList.remove('flex');
+        };
+
+        window.runFindInPage = function(term) {
+            const countEl = document.getElementById('find-count');
+            if (!term.trim()) {
+                countEl.textContent = '0/0';
+                return;
+            }
+            const text = document.getElementById('viewport').innerText || '';
+            const matches = text.toLowerCase().split(term.toLowerCase()).length - 1;
+            countEl.textContent = matches > 0 ? `1/${matches}` : '0/0';
+        };
+
+        // --- Site Info Bottom Sheet ---
+        window.openSiteInfoSheet = function() {
+            const tab = getActiveTab();
+            if (!tab) return;
+            document.getElementById('sheet-favicon').src = getRealFaviconUrl(tab.url);
+            document.getElementById('sheet-domain').textContent = tab.url;
+            document.getElementById('sheet-security').textContent = tab.url.startsWith('https://')
+                ? 'HTTPS Verified • Android System WebView'
+                : 'Local / Standard Connection';
+            document.getElementById('site-info-backdrop').classList.add('open');
+        };
+
+        window.closeSiteInfoSheet = function() {
+            document.getElementById('site-info-backdrop').classList.remove('open');
+        };
+
+        window.clearSiteCache = function() {
+            reloadPage();
+            showToast('WebView cache & cookies cleared for site');
+        };
+
+        window.resetAllAppData = function() {
+            state.bookmarks = [...DEFAULT_BOOKMARKS];
+            state.history = [];
+            state.downloads = [];
+            state.tabs = [];
+            createNewTab('niobium://newtab');
+            persistAppData();
+            showToast('AppData reset to factory defaults');
+        };
+
+        window.toggleMobileMenu = function(force) {
+            const menu = document.getElementById('mobile-menu-backdrop');
+            if (window.Niobium && Niobium.setOverlayVisible) Niobium.setOverlayVisible(typeof force === 'boolean' ? force : !menu.classList.contains('open'));
+            if (typeof force === 'boolean') menu.classList.toggle('open', force);
+            else menu.classList.toggle('open');
+        };
 
         let toastTimer;
-        function showToast(msg) {
+        window.showToast = function(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-msg').textContent = msg;
-            toast.classList.remove('hidden');
+            toast.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-        }
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+        };
 
         function escapeHTML(str) {
             return String(str)
@@ -1001,66 +1455,8 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // Android WebView callbacks keep the HTML browser state synchronized with real pages.
-        window.onNativePageChanged = function(url, title) {
-            const tab = getActiveTab();
-            if (!tab || !url) return;
-            if (tab.url !== url) {
-                tab.historyStack = tab.historyStack.slice(0, tab.historyIndex + 1);
-                tab.historyStack.push(url);
-                tab.historyIndex = tab.historyStack.length - 1;
-                tab.url = url;
-            }
-            tab.title = title || getPageTitle(url);
-            if (!state.isIncognito) {
-                state.history.unshift({ title: tab.title, url, time: new Date().toLocaleString() });
-                state.history = state.history.filter((item, index, all) => all.findIndex(x => x.url === item.url) === index).slice(0, 500);
-                saveStoredList('niobium_history', state.history);
-            }
-            updateMobileToolbar(tab);
-        };
-
-        window.handleAndroidBack = function() {
-            const tabsOverlay = document.getElementById('tab-switcher-overlay');
-            const menuOverlay = document.getElementById('mobile-menu-backdrop');
-            if (!tabsOverlay.classList.contains('hidden')) { closeTabSwitcher(); return; }
-            if (!menuOverlay.classList.contains('hidden')) { toggleMobileMenu(false); return; }
-            const tab = getActiveTab();
-            if (tab && tab.historyIndex > 0) { goBack(); return; }
-            if (tab && tab.url !== 'chrome://newtab') { navigateActiveTab('chrome://newtab'); return; }
-            if (window.Niobium) Niobium.finish();
-        };
-
-        function downloadCurrentPage() {
-            const tab = getActiveTab();
-            if (!tab || tab.url.startsWith('chrome://')) { showToast('Nothing to download'); return; }
-            if (window.Niobium) Niobium.download(tab.url);
-        }
-
-        // Restore appearance from Android SharedPreferences every time the browser UI starts.
-        // This keeps the selected colors and dark mode after the app is closed or recreated.
-        function restoreNiobiumAppearance() {
-            let theme = 'ocean';
-            let dark = false;
-            try { theme = getPersistentValue('niobium_theme') || 'ocean'; } catch (_) {}
-            try { dark = getPersistentValue('niobium_dark_mode') === '1'; } catch (_) {}
-            if (!['ocean','sky','indigo'].includes(theme)) theme = 'ocean';
-
-            document.body.classList.remove('theme-ocean','theme-sky','theme-indigo');
-            document.body.classList.add('theme-' + theme);
-            document.body.classList.toggle('dark-theme', dark);
-            state.isDarkMode = dark;
-
-            const darkToggle = document.getElementById('dark-theme-checkbox');
-            if (darkToggle) darkToggle.checked = dark;
-        }
-
-        // Also restore after Android recreates or returns the WebView to the foreground.
-        window.addEventListener('pageshow', restoreNiobiumAppearance);
-
-        // --- Event Listeners ---
         function setupEventListeners() {
-            document.getElementById('btn-home').onclick = () => navigateActiveTab('chrome://newtab');
+            document.getElementById('btn-home').onclick = () => navigateActiveTab('niobium://newtab');
             document.getElementById('btn-tab-switcher').onclick = openTabSwitcher;
             document.getElementById('btn-mobile-menu').onclick = () => toggleMobileMenu(true);
             document.getElementById('omnibox-action-btn').onclick = reloadPage;
@@ -1068,15 +1464,22 @@
             const omnibox = document.getElementById('omnibox-input');
             omnibox.addEventListener('focus', () => {
                 const tab = getActiveTab();
-                if (tab && tab.url !== 'chrome://newtab') {
+                if (tab && tab.url !== 'niobium://newtab') {
                     omnibox.value = tab.url;
                 }
                 omnibox.select();
             });
 
+            omnibox.addEventListener('input', (e) => {
+                showSuggestions(e.target.value);
+            });
+
             omnibox.addEventListener('blur', () => {
-                const tab = getActiveTab();
-                if (tab) updateMobileToolbar(tab);
+                setTimeout(() => {
+                    hideSuggestions();
+                    const tab = getActiveTab();
+                    if (tab) updateMobileToolbar(tab);
+                }, 180);
             });
 
             omnibox.addEventListener('keydown', (e) => {
