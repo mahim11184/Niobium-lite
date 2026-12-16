@@ -100,7 +100,11 @@ public class MainActivity extends Activity {
             startDownload(url, userAgent, disposition, mimeType));
         page.setWebChromeClient(new WebChromeClient() {
             @Override public void onReceivedTitle(WebView view, String title) {
-                if (title != null && !title.trim().isEmpty()) currentTitle = title;
+                if (title != null && !title.trim().isEmpty()) {
+                    currentTitle = title;
+                    String url = view.getUrl();
+                    if (url != null) browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(title) + ")", null);
+                }
             }
         });
         page.setWebViewClient(new WebViewClient() {
@@ -109,9 +113,11 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 externalPage = true;
+                browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
             }
             @Override public void onPageFinished(WebView view, String url) {
                 CookieManager.getInstance().flush();
+                browserUi.evaluateJavascript("if(window.recordNativeVisit)recordNativeVisit(" + JSONObject.quote(url) + "," + JSONObject.quote(currentTitle) + ")", null);
                 notifyPageChanged(url);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
