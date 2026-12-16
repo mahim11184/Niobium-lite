@@ -8,6 +8,8 @@ on:
       - "tailwind.config.cjs"
       - "tailwind.input.css"
       - "ic_launcher.png"
+      - "IMG_20261216_115046-remover-bg.png"
+      - "android/app/src/main/java/**"
       - "assets/icon.svg"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
@@ -36,17 +38,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Prepare uploaded PNG launcher icon
+      - name: Optimize uploaded icon into one APK PNG
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          test -s ic_launcher.png
-          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-            density="${spec%%:*}"
-            size="${spec##*:}"
-            mkdir -p "android/app/src/main/res/mipmap-${density}"
-            magick ic_launcher.png -resize "${size}x${size}!" "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
-          done
+          test -s IMG_20261216_115046-remover-bg.png
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          magick IMG_20261216_115046-remover-bg.png -resize 192x192 -gravity center -background none -extent 192x192 -strip -define png:compression-level=9 android/app/src/main/res/drawable-nodpi/ic_launcher.png
+          identify android/app/src/main/res/drawable-nodpi/ic_launcher.png
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
