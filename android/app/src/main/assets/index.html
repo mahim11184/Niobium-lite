@@ -1436,7 +1436,7 @@
             let url = document.getElementById('shortcut-edit-url').value.trim();
             if (!item || !title || !url) { showToast('Enter a name and website address'); return; }
             if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-            if (!/^https?:\\/\\//i.test(url)) { showToast('Enter a valid website address'); return; }
+            if (!/^https?:\/\//i.test(url)) { showToast('Enter a valid website address'); return; }
             item.title = title;
             item.url = url;
             persistAppData();
