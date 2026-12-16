@@ -43,6 +43,9 @@ public class MainActivity extends Activity {
     private boolean desktopSite = false;
     private String currentTitle = "New tab";
     private String defaultUserAgent;
+    private View studioSplash;
+    private long splashShownAt;
+    private boolean browserUiReady;
 
     private int dp(float value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
@@ -72,6 +75,12 @@ public class MainActivity extends Activity {
         browserUi.setBackgroundColor(Color.TRANSPARENT);
         browserUi.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         browserUi.addJavascriptInterface(new BrowserBridge(), "Niobium");
+        browserUi.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                browserUiReady = true;
+                hideStudioSplashWhenReady();
+            }
+        });
         root.addView(browserUi, new FrameLayout.LayoutParams(-1, -1));
 
         // Keep the supplied HTML toolbar interactive while sending page-area gestures
@@ -189,6 +198,8 @@ public class MainActivity extends Activity {
         content.addView(progress, progressParams);
 
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        studioSplash = splash;
+        splashShownAt = android.os.SystemClock.elapsedRealtime();
         splash.setAlpha(1f);
         logo.setScaleX(0.82f);
         logo.setScaleY(0.82f);
@@ -215,17 +226,26 @@ public class MainActivity extends Activity {
         bar.setInterpolator(new DecelerateInterpolator(1.25f));
         bar.start();
 
+    }
+
+    private void hideStudioSplashWhenReady() {
+        if (!browserUiReady || studioSplash == null || isFinishing() || isDestroyed()) return;
+        long elapsed = android.os.SystemClock.elapsedRealtime() - splashShownAt;
+        long remaining = Math.max(0L, 1200L - elapsed);
         new android.os.Handler(getMainLooper()).postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) return;
+            if (studioSplash == null || isFinishing() || isDestroyed()) return;
+            View splash = studioSplash;
+            studioSplash = null;
             ObjectAnimator fade = ObjectAnimator.ofFloat(splash, View.ALPHA, 1f, 0f);
-            fade.setDuration(260);
+            fade.setDuration(320);
+            fade.setInterpolator(new DecelerateInterpolator());
             fade.addListener(new android.animation.AnimatorListenerAdapter() {
                 @Override public void onAnimationEnd(android.animation.Animator animation) {
-                    root.removeView(splash);
+                    if (root != null) root.removeView(splash);
                 }
             });
             fade.start();
-        }, 3000);
+        }, remaining);
     }
 
     private void configureWebView(WebView webView) {
