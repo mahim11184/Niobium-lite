@@ -310,7 +310,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
                 if (manager != null) manager.remove(id);
-                browserUi.evaluateJavascript("if(window.getActiveTab&&getActiveTab().url==='chrome://downloads')renderPageContent('chrome://downloads')", null);
+                browserUi.evaluateJavascript("if(window.getActiveTab&&getActiveTab().url==='niobium://downloads')renderPageContent('chrome://downloads')", null);
             });
         }
         @JavascriptInterface public void goBack() { runOnUiThread(() -> browserUi.evaluateJavascript("goBack()", null)); }
