@@ -1253,7 +1253,8 @@
         window.toggleDarkMode = function() {
             state.isDarkMode = !state.isDarkMode;
             document.body.classList.toggle('dark-theme', state.isDarkMode);
-            document.getElementById('dark-theme-checkbox').checked = state.isDarkMode;
+            const themeCheckbox = document.getElementById('dark-theme-checkbox');
+            if (themeCheckbox) themeCheckbox.checked = state.isDarkMode;
             persistAppData();
         };
 
