@@ -114,6 +114,14 @@
             opacity: 0 !important;
         }
 
+        /* Add-site dialog entrance */
+        @keyframes addSiteBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes addSiteDialogIn { from { opacity: 0; transform: translateY(22px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        #custom-bm-modal { opacity: 0; transition: opacity .22s ease; }
+        #custom-bm-modal.open { opacity: 1; }
+        #custom-bm-modal .add-site-dialog { opacity: 0; transform: translateY(22px) scale(.96); }
+        #custom-bm-modal.open .add-site-dialog { animation: addSiteDialogIn .32s var(--ease-decel) forwards; }
+
         /* 3-Dots Menu Sheet */
         #mobile-menu-backdrop {
             opacity: 0;
@@ -381,7 +389,7 @@
                 <button onclick="navigateActiveTab('niobium://settings'); toggleMobileMenu(false);" class="w-full px-4 py-2.5 flex items-center gap-3.5 active:bg-black/5 text-left">
                     <img src="https://api.iconify.design/lucide/settings.svg?color=%2364748b" alt="Settings" class="w-5 h-5">
                     <span>Settings & AppData</span>
-                <button onclick="closeSiteInfoSheet()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold nb-accent-bg">Done</button>
+                </button>
             </div>
         </div>
     </div>
@@ -884,13 +892,17 @@
 
                 // Swipe-to-close gesture
                 let startX = 0, currentX = 0;
+                let wasSwiped = false;
                 card.addEventListener('touchstart', (e) => {
                     startX = e.touches[0].clientX;
+                    currentX = 0;
+                    wasSwiped = false;
                     card.style.transition = 'none';
                 }, { passive: true });
                 card.addEventListener('touchmove', (e) => {
                     currentX = e.touches[0].clientX - startX;
                     if (Math.abs(currentX) > 10) {
+                        wasSwiped = true;
                         card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.04}deg)`;
                         card.style.opacity = `${Math.max(0.25, 1 - Math.abs(currentX) / 220)}`;
                     }
@@ -907,6 +919,7 @@
                 });
 
                 card.onclick = () => {
+                    if (wasSwiped) { wasSwiped = false; return; }
                     switchTab(tab.id);
                     closeTabSwitcher();
                 };
@@ -1321,7 +1334,7 @@
             modal.id = 'custom-bm-modal';
             modal.className = 'fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4';
             modal.innerHTML = `
-                <div class="w-full max-w-sm rounded-2xl p-5 border shadow-2xl" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
+                <div class="add-site-dialog w-full max-w-sm rounded-2xl p-5 border shadow-2xl" style="background-color: var(--nb-toolbar); border-color: var(--nb-border);">
                     <h2 class="text-base font-bold mb-3">Add Bookmark to AppData</h2>
                     <input id="bm-title-input" type="text" placeholder="Site Name (e.g. Wikipedia)" class="w-full h-10 px-3 rounded-xl text-sm mb-2.5 outline-none border" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
                     <input id="bm-url-input" type="text" value="${escapeHTML(defaultUrl)}" placeholder="https://example.com" class="w-full h-10 px-3 rounded-xl text-sm mb-4 outline-none border" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
@@ -1332,6 +1345,7 @@
                 </div>
             `;
             document.body.appendChild(modal);
+            requestAnimationFrame(() => modal.classList.add('open'));
         };
 
         window.confirmAddBookmark = function() {
