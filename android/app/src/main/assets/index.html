@@ -1006,8 +1006,8 @@
                                         <button onclick="openAddBookmarkModal()" class="text-xs font-semibold ${hasWallpaper ? 'text-white underline' : 'nb-accent-text'}">+ Add Site</button>
                                     </div>
                                     <div class="grid gap-y-4 gap-x-2" style="grid-template-columns: repeat(${state.gridColumns || 4}, minmax(0, 1fr));">
-                                        ${state.bookmarks.slice(0, (state.gridColumns || 4) * 2).map(bm => `
-                                            <div onclick="navigateActiveTab('${escapeHTML(bm.url)}')" class="flex flex-col items-center cursor-pointer active:scale-95 transition-transform">
+                                        ${state.bookmarks.slice(0, (state.gridColumns || 4) * 2).map((bm, i) => `
+                                            <div data-shortcut-index="${i}" onpointerdown="startShortcutLongPress(event, ${i})" onpointerup="cancelShortcutLongPress()" onpointercancel="cancelShortcutLongPress()" onpointerleave="cancelShortcutLongPress()" oncontextmenu="event.preventDefault(); openShortcutEditor(${i});" onclick="handleShortcutClick(event, ${i})" class="flex flex-col items-center cursor-pointer active:scale-95 transition-transform" style="touch-action:pan-y;">
                                                 <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-1.5 shadow-sm border" style="background-color: var(--nb-card); border-color: var(--nb-border);">
                                                     <img src="${getRealFaviconUrl(bm.url)}" alt="${escapeHTML(bm.title)}" class="w-6 h-6 rounded" onerror="this.src='https://api.iconify.design/lucide/globe.svg?color=%23${hex}'">
                                                 </div>
@@ -1318,6 +1318,79 @@
             persistAppData();
             renderPageContent('niobium://bookmarks');
             showToast('Bookmark deleted');
+        };
+
+        // Long-press a start-page shortcut to edit or remove it.
+        let shortcutPressTimer = null;
+        let shortcutLongPressTriggered = false;
+        window.startShortcutLongPress = function(event, index) {
+            if (event && event.pointerType === 'mouse' && event.button !== 0) return;
+            shortcutLongPressTriggered = false;
+            clearTimeout(shortcutPressTimer);
+            shortcutPressTimer = setTimeout(() => {
+                shortcutLongPressTriggered = true;
+                if (navigator.vibrate) navigator.vibrate(25);
+                openShortcutEditor(index);
+            }, 520);
+        };
+        window.cancelShortcutLongPress = function() {
+            clearTimeout(shortcutPressTimer);
+            shortcutPressTimer = null;
+        };
+        window.handleShortcutClick = function(event, index) {
+            if (shortcutLongPressTriggered) {
+                event.preventDefault();
+                event.stopPropagation();
+                shortcutLongPressTriggered = false;
+                return;
+            }
+            const item = state.bookmarks[index];
+            if (item) navigateActiveTab(item.url);
+        };
+        window.openShortcutEditor = function(index) {
+            cancelShortcutLongPress();
+            const item = state.bookmarks[index];
+            if (!item) return;
+            const modal = document.createElement('div');
+            modal.id = 'shortcut-editor-modal';
+            modal.className = 'fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="w-full max-w-sm rounded-2xl p-5 border shadow-2xl" style="background-color:var(--nb-toolbar);border-color:var(--nb-border);color:var(--nb-text);">
+                    <h2 class="text-base font-bold mb-1">Edit shortcut</h2>
+                    <p class="text-xs opacity-60 mb-4">Change its name or website address.</p>
+                    <label class="block text-xs font-semibold mb-1">Name</label>
+                    <input id="shortcut-edit-title" type="text" maxlength="60" class="w-full h-10 px-3 rounded-xl text-sm mb-3 outline-none border" style="background:var(--nb-omnibox);border-color:var(--nb-border);color:var(--nb-text);" value="${escapeHTML(item.title)}">
+                    <label class="block text-xs font-semibold mb-1">Website URL</label>
+                    <input id="shortcut-edit-url" type="text" class="w-full h-10 px-3 rounded-xl text-sm mb-4 outline-none border" style="background:var(--nb-omnibox);border-color:var(--nb-border);color:var(--nb-text);" value="${escapeHTML(item.url)}">
+                    <div class="flex gap-2">
+                        <button onclick="document.getElementById('shortcut-editor-modal').remove()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold border" style="border-color:var(--nb-border);">Cancel</button>
+                        <button onclick="saveShortcutEdit(${index})" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-sky-500 text-white">Save</button>
+                    </div>
+                    <button onclick="removeShortcutFromHome(${index})" class="w-full mt-3 py-2.5 rounded-xl text-xs font-semibold text-rose-500 bg-rose-500/10">Remove shortcut</button>
+                </div>`;
+            document.body.appendChild(modal);
+        };
+        window.saveShortcutEdit = function(index) {
+            const item = state.bookmarks[index];
+            const title = document.getElementById('shortcut-edit-title').value.trim();
+            let url = document.getElementById('shortcut-edit-url').value.trim();
+            if (!item || !title || !url) { showToast('Enter a name and website address'); return; }
+            if (!/^https?:\\/\\//i.test(url)) url = 'https://' + url;
+            if (!/^https?:\\/\\//i.test(url)) { showToast('Enter a valid website address'); return; }
+            item.title = title;
+            item.url = url;
+            persistAppData();
+            document.getElementById('shortcut-editor-modal').remove();
+            renderPageContent('niobium://newtab');
+            showToast('Shortcut updated');
+        };
+        window.removeShortcutFromHome = function(index) {
+            if (!state.bookmarks[index]) return;
+            state.bookmarks.splice(index, 1);
+            persistAppData();
+            document.getElementById('shortcut-editor-modal').remove();
+            renderPageContent('niobium://newtab');
+            showToast('Shortcut removed');
         };
 
         window.openAddBookmarkModal = function() {
