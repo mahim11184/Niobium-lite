@@ -367,8 +367,26 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (browserUi != null) browserUi.evaluateJavascript("if(window.handleAndroidBack)window.handleAndroidBack();else if(window.Niobium)Niobium.finish()", null);
-        else super.onBackPressed();
+        // The visible webpage is hosted in the separate native WebView.
+        // Let its own navigation history handle Android Back first.
+        if (externalPage && page != null && page.canGoBack()) {
+            page.goBack();
+            return;
+        }
+
+        // Otherwise go back through Niobium's tab history. Only exit when
+        // the active tab has no previous entry.
+        if (browserUi != null) {
+            browserUi.evaluateJavascript(
+                "(function(){if(window.handleAndroidBack){window.handleAndroidBack();return;}" +
+                "var t=window.getActiveTab&&window.getActiveTab();" +
+                "if(t&&t.historyIndex>0&&window.goBack){window.goBack();return;}" +
+                "if(window.Niobium&&Niobium.finish)Niobium.finish();})()",
+                null
+            );
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override protected void onDestroy() {
