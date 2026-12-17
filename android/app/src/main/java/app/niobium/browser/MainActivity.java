@@ -346,10 +346,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setDesktopSite(boolean enabled) {
             runOnUiThread(() -> {
                 desktopSite = enabled;
-                String ua = defaultUserAgent == null ? "" : defaultUserAgent;
-                if (enabled) ua = ua.replace(" Mobile", "").replace("; wv", "");
-                page.getSettings().setUserAgentString(ua);
-                if (externalPage && page.getUrl() != null) page.reload();
+                WebSettings settings = page.getSettings();
+                if (enabled) {
+                    // Use a real desktop-class browser identity, not merely an Android
+                    // user-agent with the word "Mobile" removed.
+                    String chromeVersion = "120.0.0.0";
+                    if (defaultUserAgent != null) {
+                        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                            .compile("Chrome/([0-9.]+)").matcher(defaultUserAgent);
+                        if (matcher.find()) chromeVersion = matcher.group(1);
+                    }
+                    String desktopUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" +
+                        chromeVersion + " Safari/537.36";
+                    settings.setUserAgentString(desktopUa);
+                    settings.setUseWideViewPort(true);
+                    settings.setLoadWithOverviewMode(true);
+                } else {
+                    settings.setUserAgentString(defaultUserAgent);
+                    settings.setUseWideViewPort(false);
+                    settings.setLoadWithOverviewMode(false);
+                }
             });
         }
         @JavascriptInterface public void download(String url) {
