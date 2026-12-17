@@ -1247,9 +1247,54 @@
                             <div onclick="toggleDarkMode(); renderPageContent('niobium://settings');" class="p-4 flex items-center justify-between cursor-pointer">
                                 <div>
                                     <div class="text-sm font-medium">Appearance Theme</div>
-                                    <div class="text-xs opacity-60">${state.isDarkMode ? 'AMOLED Dark' : 'Crisp Light'}</div>
+                                    <div class="text-xs opacity-60">${state.isDarkMode ? 'Charcoal Dark' : 'Light'}</div>
                                 </div>
                                 <span class="text-xs text-sky-500 font-semibold">Switch</span>
+                            </div>
+                        </div>
+
+                        <!-- Additional browser settings (uses existing saved settings) -->
+                        <div class="rounded-2xl border divide-y overflow-hidden" style="border-color: var(--nb-border); background-color: var(--nb-card);">
+                            <div class="p-4">
+                                <div class="text-sm font-bold mb-1">Browser Layout</div>
+                                <div class="text-xs opacity-60 mb-3">Adjust the existing browser interface.</div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <div><div class="text-sm font-medium">Toolbar Position</div><div class="text-xs opacity-60">Move the address bar</div></div>
+                                    <select aria-label="Toolbar position" onchange="setCustomOption('toolbarPosition', this.value)" class="text-xs font-semibold px-3 py-2 rounded-lg border outline-none" style="background-color: var(--nb-omnibox); border-color: var(--nb-border);">
+                                        <option value="top" ${state.toolbarPosition === 'top' ? 'selected' : ''}>Top</option>
+                                        <option value="bottom" ${state.toolbarPosition === 'bottom' ? 'selected' : ''}>Bottom</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between gap-3">
+                                <div><div class="text-sm font-medium">Bottom Navigation Bar</div><div class="text-xs opacity-60">Show or hide the navigation buttons</div></div>
+                                <input aria-label="Bottom navigation bar" type="checkbox" ${state.showBottomNav ? 'checked' : ''} onchange="setCustomOption('showBottomNav', this.checked)" class="w-5 h-5">
+                            </div>
+                            <div class="p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div><div class="text-sm font-medium">Browser Text Size</div><div class="text-xs opacity-60">Adjust the browser interface text</div></div>
+                                    <span class="text-xs font-semibold nb-accent-text">${state.fontScale || 100}%</span>
+                                </div>
+                                <input aria-label="Browser text size" type="range" min="85" max="125" step="5" value="${state.fontScale || 100}" onchange="setCustomOption('fontScale', Number(this.value))" class="w-full">
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl border divide-y overflow-hidden" style="border-color: var(--nb-border); background-color: var(--nb-card);">
+                            <div class="p-4">
+                                <div class="text-sm font-bold mb-1">Website Settings</div>
+                                <div class="text-xs opacity-60 mb-3">Control how websites are displayed and loaded.</div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <div><div class="text-sm font-medium">Desktop Site</div><div class="text-xs opacity-60">Request desktop versions of websites</div></div>
+                                    <input aria-label="Desktop site" type="checkbox" ${state.isDesktopSite ? 'checked' : ''} onchange="toggleDesktopSite()" class="w-5 h-5">
+                                </div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between gap-3">
+                                <div><div class="text-sm font-medium">JavaScript</div><div class="text-xs opacity-60">Allow websites to run scripts</div></div>
+                                <input aria-label="JavaScript" type="checkbox" ${state.jsEnabled ? 'checked' : ''} onchange="updateWebViewSetting('jsEnabled', this.checked)" class="w-5 h-5">
+                            </div>
+                            <div class="p-4 flex items-center justify-between gap-3">
+                                <div><div class="text-sm font-medium">Third-Party Cookies</div><div class="text-xs opacity-60">Allow cookies from other websites</div></div>
+                                <input aria-label="Third-party cookies" type="checkbox" ${state.cookiesEnabled ? 'checked' : ''} onchange="updateWebViewSetting('cookiesEnabled', this.checked)" class="w-5 h-5">
                             </div>
                         </div>
 
