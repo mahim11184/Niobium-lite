@@ -622,6 +622,10 @@
             document.getElementById('desktop-site-checkbox').checked = state.isDesktopSite;
             document.getElementById('perm-js').checked = state.jsEnabled;
             document.getElementById('perm-cookies').checked = state.cookiesEnabled;
+            // Restore the native WebView desktop/mobile identity from saved settings.
+            if (window.Niobium && Niobium.setDesktopSite) {
+                Niobium.setDesktopSite(!!state.isDesktopSite);
+            }
         };
 
         function hexToRgba(hex, alpha) {
@@ -1382,10 +1386,14 @@
 
         window.toggleDesktopSite = function() {
             state.isDesktopSite = !state.isDesktopSite;
-            document.getElementById('desktop-site-checkbox').checked = state.isDesktopSite;
+            const menuCheckbox = document.getElementById('desktop-site-checkbox');
+            if (menuCheckbox) menuCheckbox.checked = state.isDesktopSite;
+            if (window.Niobium && Niobium.setDesktopSite) {
+                Niobium.setDesktopSite(state.isDesktopSite);
+            }
             reloadPage();
             persistAppData();
-            showToast(state.isDesktopSite ? 'Desktop User-Agent requested' : 'Mobile User-Agent active');
+            showToast(state.isDesktopSite ? 'Desktop mode enabled' : 'Mobile mode enabled');
         };
 
         window.updateWebViewSetting = function(key, val) {
