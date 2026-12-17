@@ -60,6 +60,23 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         defaultUserAgent = WebSettings.getDefaultUserAgent(this);
         buildBrowser();
+        handleExternalIntent(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleExternalIntent(intent);
+    }
+
+    private void handleExternalIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri data = intent.getData();
+        if (data == null) return;
+        String scheme = data.getScheme();
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            openPage(data.toString());
+        }
     }
 
     private void buildBrowser() {
